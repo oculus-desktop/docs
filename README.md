@@ -1,0 +1,24 @@
+# Oculus Desktop docs
+
+Architecture Decision Records (ADRs), design specs and user/developer documentation for [Oculus Desktop](https://github.com/oculus-desktop).
+
+## Index
+
+| Doc | Topic |
+|---|---|
+| [ADR 0001](adr/0001-fedora-bootc-base.md) | `fedora-bootc` and `composefs` as the base |
+| [ADR 0002](adr/0002-pantheon-desktop-stack.md) | Upstream Fedora Pantheon packages and dconf layering |
+| [ADR 0003](adr/0003-epiphany-default-browser.md) | Epiphany as the only preinstalled browser, and the Widevine boundary |
+| [ADR 0004](adr/0004-modern-system-primitives.md) | kmscon, ntsync, systemd-homed, oo7, malcontent, stratis, podman |
+
+## Writing an ADR
+Copy the structure of an existing ADR: **Status, Context, Decision, Consequences**. Number sequentially. Never rewrite history. Supersede an ADR with a new one.
+
+## Previewing locally
+The docs are plain Markdown and render on GitHub. To preview as a site:
+
+```bash
+podman run --rm -it -p 8000:8000 -v "$PWD":/docs:Z docker.io/squidfunk/mkdocs-material
+```
+
+This needs an `mkdocs.yml`, which can be added when a site is wanted. Until then, any Markdown viewer works.
