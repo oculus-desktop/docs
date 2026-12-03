@@ -7,11 +7,11 @@ We want the elementary OS Pantheon desktop without maintaining a deep fork. Chec
 
 ## Decision
 - Fork the required elementary repos into the org as `oculus-desktop/oculus-<name>` (the prefix avoids clashes with our own `installer`, `docs` and `.github`).
-- Package them as RPMs from `oculus-desktop/packages`, build them in COPR for Fedora 45, and install them in `os-image` from that COPR.
+- Package them as RPMs from `oculus-desktop/packages`, build them in GitHub Actions for Fedora 45, publish the resulting dnf repository to GHCR (GitHub Packages) as the OCI image `ghcr.io/oculus-desktop/pantheon-repo`, and have `os-image` mount that image at build time.
 - Customize only through configuration layers: the system dconf database, systemd presets, and small RPMs.
 - Keep forks as close to upstream as possible. Tag upstream releases. When the release does not build on Fedora 45, tag a known upstream `main` commit (`<version>-oculus.N`). Carry downstream patches on `oculus/*` branches, each with a removal condition, and send them upstream.
 
 ## Consequences
 - We own build, security-update and rebase work for about 40 components, and Fedora will not do it for us.
 - Mutter moves fast. Fedora 45 has mutter 51, and several elementary releases only support mutter 50, so some components build from `main` or need patches (see `packages/COMPONENTS.md`).
-- The base image depends on a COPR repo. Production images should mirror or sign it.
+- GitHub Packages has no RPM registry, hence the OCI wrapper. The repo is unsigned for now (`gpgcheck=0`, build-time only, not present in the final image). Signing RPMs with a project GPG key is future work. The `pantheon-repo` package must be public.
