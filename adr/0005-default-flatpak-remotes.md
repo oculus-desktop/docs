@@ -12,6 +12,8 @@ The image used to add Flathub and elementary's remote. Software (the AppCenter f
 - The apps in `/usr/share/oculus/protected-apps.list` (the browser) are protected in Software: it doesn't offer to uninstall them.
 - Epiphany is no longer an RPM. Apps that stay RPMs are listed in `/usr/share/oculus/filters/in-image-apps.filter`, generated at image build time, for use as a filter on the optional remotes.
 
+- **Sideload** (`oculus-sideload`) stays in the image. It only adds a remote when the user opens a `.flatpakref` file themselves, which is an explicit action, so it does not conflict with third-party remotes being opt-in. Its installs go to the Flatpak installations (`/var`, `~`), not `/usr`.
+
 ## Consequences
 - The first boot needs network access to finish installing the default apps and the browser. An offline fallback is not built yet.
 - Epiphany's dconf defaults in `00-oculus-defaults` no longer apply to the Flatpak. They must move into the app.
