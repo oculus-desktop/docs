@@ -11,7 +11,7 @@ oculus-initial-setup ─┤ upstream-fork-updated
                                                                         ▼
  os-image ── builds, signs, pushes ghcr.io/oculus-desktop/os-image ──────┐ os-image-release
                                                                          ▼
- installer ── Live ISO + QCOW2, SHA256SUMS, cosign signatures, GitHub Release ─┐ installer-release
+ installer ── network-install ISO + QCOW2, SHA256SUMS, cosign signatures, GitHub Release ─┐ installer-release
                                                                                ▼
  website ── writes downloads.json, the /download page reads it
 ```
@@ -41,7 +41,7 @@ Senders only dispatch on pushes to `main` (forks) or after a successful build/si
 
 Built by `installer` (`.github/workflows/build-images.yml`):
 
-* `oculus-desktop-<VERSION_ID>-x86_64.iso` – Live ISO. Boots to a "Try / Install" choice; the OS image is embedded, so installing needs no network.
+* `oculus-desktop-<VERSION_ID>-x86_64.iso` – network installer (about 1 GB, installer only, no desktop to try). It downloads `os-image:<VERSION_ID>` while installing, so it needs internet; the stream tag is baked into the ISO and installed systems keep following it.
 * `oculus-desktop-<VERSION_ID>-x86_64.qcow2.xz` – VM disk image with **no user account**; first boot runs the initial setup.
 
 `<VERSION_ID>` is read from `/usr/lib/os-release` inside the os-image (written by the `oculus-release` package) by `scripts/image-version.sh`, so a new release version needs no edits here.
