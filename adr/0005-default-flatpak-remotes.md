@@ -9,6 +9,7 @@ The image used to add Flathub and elementary's remote. Software (the AppCenter f
 - The only preinstalled remote is **Oculus Apps** (`oci+https://flatpakrepo.oculusdesktop.com`, defined in `/etc/flatpak/remotes.d/oculus.flatpakrepo`). It is built daily from `oculus-desktop/flatpak-remote` against `com.oculusdesktop.Platform` and published as OCI images on ghcr.io.
 - Fedora Flatpaks and Flathub are shipped only as definitions in `/usr/share/oculus/remotes/`. Software adds them when the user switches them on.
 - The default apps (`/usr/share/oculus/preinstall.list`: the elementary first-party apps and Epiphany) are installed from the Oculus remote on first boot by `oculus-flatpak-preinstall`. A marker per app in `/var/lib/oculus/preinstall/` means an app the user removes is not put back, while apps added to the list in a later image appear after the update. The unit retries until the network is up.
+- The apps in `/usr/share/oculus/protected-apps.list` (the browser) are protected in Software: it doesn't offer to uninstall them.
 - Epiphany is no longer an RPM. Apps that stay RPMs are listed in `/usr/share/oculus/filters/in-image-apps.filter`, generated at image build time, for use as a filter on the optional remotes.
 
 ## Consequences
