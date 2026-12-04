@@ -7,7 +7,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | Doc | Topic |
 |---|---|
 | [ADR 0001](adr/0001-fedora-bootc-base.md) | `fedora-bootc` and `composefs` as the base |
-| [ADR 0002](adr/0002-pantheon-desktop-stack.md) | Upstream Fedora Pantheon packages and dconf layering |
+| [ADR 0002](adr/0002-pantheon-desktop-stack.md) | Pantheon from our own forks and dconf layering |
 | [ADR 0003](adr/0003-epiphany-default-browser.md) | Epiphany as the only preinstalled browser, and the Widevine boundary |
 | [ADR 0004](adr/0004-modern-system-primitives.md) | kmscon, ntsync, systemd-homed, oo7, malcontent, stratis, podman |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
