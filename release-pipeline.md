@@ -41,8 +41,8 @@ Senders only dispatch on pushes to `main` (forks) or after a successful build/si
 
 Built by `installer` (`.github/workflows/build-images.yml`):
 
-* `oculus-desktop-45-x86_64.iso` – Live ISO. Boots to a "Try / Install" choice; the OS image is embedded, so installing needs no network.
-* `oculus-desktop-45-x86_64.qcow2.xz` – VM disk image with **no user account**; first boot runs the initial setup.
+* `oculus-desktop-27.0-x86_64.iso` – Live ISO. Boots to a "Try / Install" choice; the OS image is embedded, so installing needs no network.
+* `oculus-desktop-27.0-x86_64.qcow2.xz` – VM disk image with **no user account**; first boot runs the initial setup.
 * `SHA256SUMS`, plus a Sigstore keyless `.sig` / `.pem` for every file.
 
 GitHub limits a release asset to 2 GiB; larger files are split into `.partNN` pieces and checksummed both whole and by part.
