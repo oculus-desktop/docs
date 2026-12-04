@@ -10,6 +10,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0002](adr/0002-pantheon-desktop-stack.md) | Upstream Fedora Pantheon packages and dconf layering |
 | [ADR 0003](adr/0003-epiphany-default-browser.md) | Epiphany as the only preinstalled browser, and the Widevine boundary |
 | [ADR 0004](adr/0004-modern-system-primitives.md) | kmscon, ntsync, systemd-homed, oo7, malcontent, stratis, podman |
+| [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
 Copy the structure of an existing ADR: **Status, Context, Decision, Consequences**. Number sequentially. Never rewrite history. Supersede an ADR with a new one.

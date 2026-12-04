@@ -1,0 +1,57 @@
+# Release pipeline
+
+How a change in a fork becomes a downloadable installer. Every hop is a GitHub `repository_dispatch` event, sent
+with a short-lived token from the **oculus-desktop-dispatch** GitHub App (`actions/create-github-app-token`).
+
+```
+oculus-installer ─┐
+oculus-initial-setup ─┤ upstream-fork-updated
+                  ▼
+ packages ── builds RPMs, pushes ghcr.io/oculus-desktop/pantheon-repo ──┐ pantheon-repo-updated
+                                                                        ▼
+ os-image ── builds, signs, pushes ghcr.io/oculus-desktop/os-image ──────┐ os-image-release
+                                                                         ▼
+ installer ── Live ISO + QCOW2, SHA256SUMS, cosign signatures, GitHub Release ─┐ installer-release
+                                                                               ▼
+ website ── writes downloads.json, the /download page reads it
+```
+
+## Events
+
+| Event | Sender → receiver | `client_payload` | Receiving workflow |
+|---|---|---|---|
+| `upstream-fork-updated` | `oculus-installer`, `oculus-initial-setup` → `packages` | `repo` (fork name) | `build-rpms.yml` |
+| `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
+| `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
+| `installer-release` | `installer` → `website` | `version`, `image`, `image_digest`, `base_url`, `files[]` (`name`, `url`, `sha256`) | `update-downloads.yml` |
+
+Senders only dispatch on pushes to `main` (forks) or after a successful build/sign/push, never from pull requests.
+`os-image` also rebuilds nightly, and every receiving workflow has `workflow_dispatch` for manual runs.
+
+## The GitHub App
+
+* Name: **oculus-desktop-dispatch**, owned by the `oculus-desktop` organization.
+* Permissions: Contents (write), Actions (write), Metadata (read).
+* Installed on: `oculus-installer`, `oculus-initial-setup`, `packages`, `os-image`, `installer`, `website`.
+* Secrets `OCULUS_APP_ID` and `OCULUS_APP_PRIVATE_KEY` are set on each sending repository (repository secrets;
+  organization secrets would need an `admin:org` token). Moving them to organization level later needs no workflow change.
+* Rotating the key: generate a new private key in the App settings, update the secret in each repo, delete the old key.
+
+## Release assets
+
+Built by `installer` (`.github/workflows/build-images.yml`):
+
+* `oculus-desktop-45-x86_64.iso` – Live ISO. Boots to a "Try / Install" choice; the OS image is embedded, so installing needs no network.
+* `oculus-desktop-45-x86_64.qcow2.xz` – VM disk image with **no user account**; first boot runs the initial setup.
+* `SHA256SUMS`, plus a Sigstore keyless `.sig` / `.pem` for every file.
+
+GitHub limits a release asset to 2 GiB; larger files are split into `.partNN` pieces and checksummed both whole and by part.
+
+A QCOW2 with a known `oculus/oculus` login for local testing exists only behind `make dev-qcow2`; CI never builds it.
+
+## Installed systems
+
+The installer deploys the embedded image with `bootc install to-filesystem` and sets the target image reference to
+`ghcr.io/oculus-desktop/os-image:latest`, so the installed system updates from the registry. The first boot of a
+fresh install runs `oculus-initial-setup` (creates the first user with systemd-homed). Nothing live-only (the
+`liveuser` account, autologin, the installer) is part of `os-image`.
