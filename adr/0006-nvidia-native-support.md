@@ -15,7 +15,7 @@ tab, backed by `ubuntu-drivers`) cannot work and was removed.
   Older GPUs keep nouveau (`oculus-nvidia-gate`).
 - **Secure Boot:** CI signs the modules with a project key; the public certificate ships in the image. Enrollment is state
   driven (`oculus-nvidia-mok-check.service`, every boot and on NVIDIA GPU hotplug), so fresh installs, upgrades from a
-  pre-NVIDIA image and later hardware changes all reach the same prompt. Until enrolled, nouveau drives the display.
+  pre-NVIDIA image and later hardware changes all reach the same prompt. Until enrolled, nouveau drives the display. MokManager needs a password, so Oculus uses a fixed, public one (`oculusdesktop`, as Universal Blue does): it only proves someone is at the keyboard during boot. On a fresh install the key is queued automatically and first-run setup tells the user what to do at the restart; on an existing system, System Settings shows the same steps.
 - **Kernel compatibility gate.** The nightly build picks the newest NVIDIA driver, then the newest kernel the modules build
   against, pins it (`KERNEL_VERSION`), and holds back (with a `kernel-holdback` issue) when the newest kernel does not
   work. If none works, nothing is published. The live installer ISO boots the same kernel, copied from the image.
