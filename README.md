@@ -10,6 +10,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0002](adr/0002-pantheon-desktop-stack.md) | Pantheon from our own forks and dconf layering |
 | [ADR 0003](adr/0003-epiphany-default-browser.md) | Epiphany as the only preinstalled browser, and the Widevine boundary |
 | [ADR 0004](adr/0004-modern-system-primitives.md) | kmscon, ntsync, systemd-homed, oo7, malcontent, stratis, podman |
+| [ADR 0007](adr/0007-gaming-and-wayland-protocols.md) | tuned-ppd, gamemode, and Wayland protocol work in gala |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
