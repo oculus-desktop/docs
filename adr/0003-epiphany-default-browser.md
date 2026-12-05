@@ -6,7 +6,7 @@
 The base image should ship one capable browser without bundling Firefox or Chromium. Users also expect web apps and common media to work.
 
 ## Decision
-Ship **GNOME Web (Epiphany)** with the full GStreamer codec set (via RPM Fusion and Cisco OpenH264) and native PWA support (web apps installed as desktop apps). No Firefox or Chromium in the base image.
+Ship **GNOME Web (Epiphany)** with the full GStreamer codec set (Fedora's free codecs and Cisco OpenH264; the patent-encumbered rest is the opt-in Extra Codecs app) and native PWA support (web apps installed as desktop apps). No Firefox or Chromium in the base image.
 
 ## Widevine and DRM boundary
 The base OS image does **not** ship Widevine or other proprietary, uncertified DRM blobs. Users who need DRM-protected streaming install a Flatpak browser (for example from Flathub) that handles its own CDM. Flathub is one switch away in Software (ADR 0005), and the image provides the portals to make that easy.
