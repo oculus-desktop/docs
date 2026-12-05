@@ -54,6 +54,9 @@ GitHub limits a release asset to 2 GiB; larger files are split into `.partNN` pi
 
 A QCOW2 with a known `oculus/oculus` login for local testing exists only behind `make dev-qcow2`; CI never builds it.
 
+## Image layers
+The image is built in tiers so that unchanged Fedora content keeps byte-identical layers: tier 1 (`os-image-base`) and the Flatpak seed (`os-image-flatpak-seed`) are published images rebuilt only when their fingerprints change (tier 1 is checked daily with `dnf upgrade --assumeno`), and the Oculus layers are built on top of them. Every dry run (`publish=false`) prints which layers differ from the previous image. To roll back or force a refresh, run the workflow with `force_rebuild`, or pin `FEDORA_TIER` to an earlier `os-image-base@sha256:...`. See [ADR 0008](adr/0008-stable-image-layers.md).
+
 ## Installed systems
 
 The installer deploys the embedded image with `bootc install to-filesystem` and sets the target image reference to
