@@ -32,6 +32,12 @@ or Docker-compatible rootless container story, so those parts are designed here.
   `net.ipv4.ip_unprivileged_port_start=80` lets rootless containers and dev servers use 80/443.
 - **Rootless podman as Docker:** user `podman.socket` is enabled by preset; `DOCKER_HOST` and
   `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` point at it; `podman-docker` provides `docker`, `podman-compose` provides compose.
+- **Virtual machines (QEMU/KVM, no libvirt):** the full `qemu-system-x86` set (not `-core`), `qemu-img`, `swtpm`, `passt`, OVMF, virtiofsd,
+  `qemu-system-aarch64-core` + `edk2-aarch64` and `qemu-user-static-aarch64` (binfmt, so `podman run --platform linux/arm64` works).
+  `/dev/kvm` is already world-accessible (Fedora's udev default); `vhost_net` and `vhost_vsock` load at boot. `oculus-vm`
+  (`create`, `run`, `list`, `delete`, `doctor`; also `oculus-dev vm`) runs rootless x86_64 guests with UEFI (optional Secure Boot),
+  TPM 2.0, virtio disk/net/GPU, PipeWire audio, SSH port forward and virtiofs shared folders; aarch64 guests run emulated. No
+  daemon and no root. libvirt and virt-manager were left out to keep the immutable host free of a root daemon and firewall/dnsmasq config.
 - **Developer helpers:** `oculus-dev doctor|setup|up|down|route|proxy`, Quadlet templates for postgres, redis, mailpit and minio,
   a Caddy proxy for `https://<name>.localhost`, dev sysctls (inotify, `vm.max_map_count`) and `NOFILE`, udev rules for adb and
   USB serial, and a build-tools package set installed into the first Toolbox.
