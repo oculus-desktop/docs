@@ -14,6 +14,7 @@ Oculus Desktop needs tray icons (StatusNotifierItem), game-friendly power and di
 - **Downstream only:** all patches (panel-sni, panel-power, applications-menu, dock, gala, portals, settings-display, settings-desktop) live on `oculus/*` fork branches. They are never sent to elementary (see ADR 0002), and each carries a header with its removal condition.
 - **Prefer gala-side implementation** of Wayland globals (like `PantheonShell`) over patching Fedora's mutter. A mutter patch is allowed only where gala cannot reach (frame insets for server-side decorations, async page flips for tearing).
 - **Scope notes:** `xx-zones-v1` is a gated stretch item. Super+1-9 targets elementary `dock`, not Plank.
+- **Gaming defaults:** ship `steam-devices` (Steam Input and VR udev rules; Flatpak Steam cannot install them itself) and keep `vm.max_map_count` at Fedora's 1048576, which many Proton games require. Host gamescope/mangohud are not shipped: the Steam Flatpak uses its own Flathub extensions.
 
 ## Consequences
 - tuned-ppd's behavior and profile mapping must be checked against panel-power, quick-settings and settings-power on a running system.
