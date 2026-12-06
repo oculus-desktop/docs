@@ -19,7 +19,7 @@ or Docker-compatible rootless container story, so those parts are designed here.
   interactive shells only) that runs `mise x <tool>` directly for the ~35 commands in `/usr/share/oculus/mise-tools.list`
   (node, npm, python, pip, dotnet, java, mvn, gradle, go, cargo, ruby, ...). A real installed tool always wins. A project's
   `mise.toml`, `.tool-versions` or `global.json` picks the version, otherwise `@latest`. Disable with `OCULUS_NO_MISE_FALLBACK=1`.
-- **SSH agent and signing without repeated prompts:** `gcr-ssh-agent` (user socket, `SSH_AUTH_SOCK` via `environment.d`). Passphrases
+- **SSH agent and signing without repeated prompts:** `gcr-ssh-agent` (user socket; `SSH_AUTH_SOCK` is exported by `oculus-session-env.service`, because `environment.d` cannot expand `${XDG_RUNTIME_DIR}`). Passphrases
   are stored through libsecret in the oo7 keyring, which `pam_oo7` unlocks at login (greetd). gcr stores a passphrase only when the
   prompt's "remember" choice is ticked, so `oculus-pantheon-agent-polkit` (which implements `org.gnome.keyring.SystemPrompter`)
   shows that choice, ticked by default. `ssh-keygen -Y sign` (git SSH signing) uses the agent. If this fails in practice the
