@@ -14,6 +14,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0008](adr/0008-stable-image-layers.md) | Tiered, reproducible image layers so updates ship only what changed |
 | [ADR 0009](adr/0009-claude-runs-commands-on-the-host.md) | The Claude app runs its shell, terminal and git on the host |
 | [ADR 0010](adr/0010-developer-platform.md) | Developer platform: git tooling, SSH agent, local HTTPS CA, rootless Docker, mise |
+| [ADR 0012](adr/0012-antigravity-runs-commands-on-the-host.md) | The Antigravity IDE runs its terminal and git on the host |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
