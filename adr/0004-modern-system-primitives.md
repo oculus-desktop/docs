@@ -7,7 +7,7 @@
 |---|---|
 | `kmscon` | Modern DRM/KMS console with proper Unicode and font rendering, replacing the legacy kernel VT. |
 | `ntsync` | Kernel NT synchronization primitives that improve Wine/Proton performance. Loaded via `modules-load.d`. |
-| `systemd-homed` | Portable, encrypted, self-contained home directories that fit an immutable root. |
+| `systemd-homed` | Portable, encrypted, self-contained home directories that fit an immutable root. Initial Setup falls back to unencrypted storage only after explicit user confirmation. |
 | `oo7` | Rust Secret Service implementation for the keyring, with TPM-backed storage options. |
 | `malcontent` | Parental controls and app filtering integrated with GNOME/Flatpak. |
 | `stratis` | Pool-based storage management with snapshots and thin provisioning. |
