@@ -1,0 +1,44 @@
+# ADR 0010: Developer platform
+
+- Status: Accepted
+
+## Context
+Oculus Desktop should be a good development machine on first login. The host is immutable (bootc) and host package installs
+are blocked by policy, so tooling has to ship in the image, come from per-user toolchain managers, or run in containers.
+Omarchy was the reference: it ships `mise` and installs languages on request (`omarchy-install-dev-env`); it has no local HTTPS
+or Docker-compatible rootless container story, so those parts are designed here.
+
+## Decision
+- **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, gcr, mkcert, nss-tools, podman-docker,
+  podman-compose, everyday CLI tools (ripgrep, fd, bat, eza, fzf, zoxide, tmux, direnv, yq, btop, just), FIDO/smartcard support
+  (libfido2, pcsc-lite, yubikey-manager) and android-tools. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper,
+  delta pager, `git dft` for difftastic. No identity or branch policy.
+- **mise (Oculus layer):** installed from the `jdxcode/mise` COPR in tier 2. Tier 2 is rebuilt on every CI run (ADR 0008), so
+  each daily build takes the newest mise without pinning. The repo file is removed in the same `RUN`.
+- **Missing commands forward to mise:** `/etc/profile.d/oculus-mise.sh` defines a `command_not_found` handler (bash and zsh,
+  interactive shells only) that runs `mise x <tool>` directly for the ~35 commands in `/usr/share/oculus/mise-tools.list`
+  (node, npm, python, pip, dotnet, java, mvn, gradle, go, cargo, ruby, ...). A real installed tool always wins. A project's
+  `mise.toml`, `.tool-versions` or `global.json` picks the version, otherwise `@latest`. Disable with `OCULUS_NO_MISE_FALLBACK=1`.
+- **SSH agent and signing without repeated prompts:** `gcr-ssh-agent` (user socket, `SSH_AUTH_SOCK` via `environment.d`). Passphrases
+  are stored through libsecret in the oo7 keyring, which `pam_oo7` unlocks at login (greetd). gcr stores a passphrase only when the
+  prompt's "remember" choice is ticked, so `oculus-pantheon-agent-polkit` (which implements `org.gnome.keyring.SystemPrompter`)
+  shows that choice, ticked by default. `ssh-keygen -Y sign` (git SSH signing) uses the agent. If this fails in practice the
+  fallback is an oo7-native agent.
+- **Local HTTPS:** one mkcert CA per machine, created by root at boot (`oculus-mkcert-ca.service`, only while none exists) and
+  trusted system-wide, so GNOME Web, .NET, Node, Java and curl trust it with no environment variables and **no prompt**. Existing
+  users get it on the first boot after updating. `CAROOT=/var/lib/oculus/mkcert` (via `environment.d`); the key is readable by
+  group `wheel`, so administrators run `mkcert api.localhost` directly. `oculus-mkcert-user.service` trusts the CA in each user's
+  NSS database and pre-creates `~/.local/share/mkcert/localhost+wildcard.pem`. `*.localhost` resolves through `myhostname`;
+  `net.ipv4.ip_unprivileged_port_start=80` lets rootless containers and dev servers use 80/443.
+- **Rootless podman as Docker:** user `podman.socket` is enabled by preset; `DOCKER_HOST` and
+  `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` point at it; `podman-docker` provides `docker`, `podman-compose` provides compose.
+- **Developer helpers:** `oculus-dev doctor|setup|up|down|route|proxy`, Quadlet templates for postgres, redis, mailpit and minio,
+  a Caddy proxy for `https://<name>.localhost`, dev sysctls (inotify, `vm.max_map_count`) and `NOFILE`, udev rules for adb and
+  USB serial, and a build-tools package set installed into the first Toolbox.
+
+## Consequences
+- The local CA is trusted for all domains by every user of the machine and its key is readable by `wheel`. This matches mkcert's
+  usual model; wheel members are administrators already. `oculus-mkcert-ca --rotate` regenerates it.
+- The mise fallback works in interactive shells only; IDEs and scripts see a plain "command not found".
+- Passphrase-protected SSH keys prompt once per key (with "remember" ticked) and then never again, across reboots.
+- The image gets larger by the dev packages (tier 1) and mise (tier 2, small).
