@@ -11,6 +11,7 @@ The Oculus Flatpak remote should offer Steam built on `com.oculusdesktop.Platfor
 - **32-bit userspace is an extension**, `com.oculusdesktop.Platform.Compat.i386`, made from Fedora's i686 packages. The runtime only carries symlinks into the directory where it is mounted. Fedora updates rebuild the extension, not Steam.
 - **Codecs and NVIDIA** follow the 64-bit arrangement: OpenH264 from Cisco and the optional Extra Codecs from RPM Fusion are downloaded by the user's machine; `GL32.nvidia-<version>` is installed by `oculus-flatpak-extensions` when this Steam is present.
 - **Valve's launcher and steamcmd are not in our image.** The license in Valve's tarball grants no right to redistribute it, so they are `extra-data`, downloaded from Valve at install time.
+- **A small loader audit library** (`multiarch-audit.c`, loaded with `LD_AUDIT`) makes Fedora's loader also search `/lib/<triplet>`. The Steam runtime containers run with our loader and share one `ld.so.cache`, which each new container rewrites; freedesktop's loader copes because it searches that directory by itself. Without the library no game starts.
 - **Overlay tools are built in** from Fedora (MangoHud, vkBasalt, gamescope, the GameMode client), because Flathub's add-ons are built for the freedesktop runtime. OBS game capture is built from source, 64-bit only.
 - **Proton-GE is an optional add-on** that downloads the same release archive Flathub builds against, checked by sha256.
 - **Desktop integration** lives in `oculus-settings-daemon`: a menu launcher for each installed game, and Do Not Disturb while GameMode has clients.
@@ -24,6 +25,8 @@ The Oculus Flatpak remote should offer Steam built on `com.oculusdesktop.Platfor
 
 ## Verification
 Checked locally in containers with software rendering: the build; installation with the 32-bit extensions; that every 32-bit library resolves; that steamcmd updates itself and runs; that the client updates, re-launches inside the Steam Linux Runtime (so pressure-vessel accepts this layout) and shows its sign-in window; that the 32-bit and 64-bit Extra Codecs load ahead of the runtime's libraries; and the Proton-GE add-on's layout.
+
+Reported by the first real-use test and fixed: Cyberpunk 2077 did not launch, with either Proton, for the reason above. The failure and the fix were reproduced in a container with Steam Linux Runtime 4.0; the launch itself still needs retesting.
 
 Not yet verified, and required before this is accepted: signing in, a 32-bit game, a Proton game, any real GPU (NVIDIA included), sound, controllers, and the overlay tools inside a game.
 
