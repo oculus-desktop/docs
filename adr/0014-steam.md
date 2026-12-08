@@ -30,4 +30,6 @@ Reported by the first real-use test and fixed: Cyberpunk 2077 did not launch, wi
 
 Not yet verified, and required before this is accepted: a 32-bit game, Valve's own Proton since the fix, which GPU games render on, sound, controllers, and the overlay tools inside a game.
 
+The desktop integration was checked in a virtual machine with a made-up Steam library and the real GameMode service: launchers appear and disappear with games, with Steam and with the setting; Do Not Disturb follows a GameMode client and leaves the user's own choice alone; and the Settings switch works. The launcher reader was also run, read-only, over a real library. Not tried: starting a game from its launcher.
+
 Found on the way and fixed, affecting every Oculus app: Fedora's codec and video-decode extension points were never mounted (they named no version, so Flatpak looked for the Oculus branch), and Extra Codecs unpacked where nothing looked.
