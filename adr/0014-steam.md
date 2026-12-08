@@ -23,6 +23,8 @@ The Oculus Flatpak remote should offer Steam built on `com.oculusdesktop.Platfor
 - We publish a 32-bit userspace of several hundred megabytes that must follow Fedora's security updates.
 
 ## Verification
-Checked locally in a container without a GPU: the build, installation with the 32-bit extensions, that every 32-bit library resolves, and that steamcmd updates itself and runs.
+Checked locally in containers with software rendering: the build; installation with the 32-bit extensions; that every 32-bit library resolves; that steamcmd updates itself and runs; that the client updates, re-launches inside the Steam Linux Runtime (so pressure-vessel accepts this layout) and shows its sign-in window; that the 32-bit and 64-bit Extra Codecs load ahead of the runtime's libraries; and the Proton-GE add-on's layout.
 
-Not yet verified, and required before this is accepted: signing in, a 32-bit game, a Proton game through the Steam Linux Runtime, any GPU (NVIDIA included), sound, controllers, and the overlay tools inside a game.
+Not yet verified, and required before this is accepted: signing in, a 32-bit game, a Proton game, any real GPU (NVIDIA included), sound, controllers, and the overlay tools inside a game.
+
+Found on the way and fixed, affecting every Oculus app: Fedora's codec and video-decode extension points were never mounted (they named no version, so Flatpak looked for the Oculus branch), and Extra Codecs unpacked where nothing looked.
