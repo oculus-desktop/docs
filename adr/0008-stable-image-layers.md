@@ -13,17 +13,17 @@ consecutive builds, 81% of the layers (3.6 GB of 4.5 GB) changed, so a one-line 
 Layer by how often the inputs change, with Fedora at the bottom and Oculus on top.
 
 - **Tier 1, `os-image-base`** (published image): the kernel pin, RPM Fusion/codecs, every Fedora package the image uses
-  (including the Fedora dependency closure of the Oculus RPMs), NVIDIA userspace and the signed kmod. It is rebuilt only
+  (including the Fedora dependency closure of the Oculus RPMs), NVIDIA userspace and the Universal Blue kmod. It is rebuilt only
   when its fingerprint changes (fedora-bootc digest, the tier-1 part of the `Containerfile`, kernel, NVIDIA driver and
-  module artifact) or when `dnf upgrade --assumeno` against the published tier shows Fedora has updates. An unrecognised
+  the digest of the Universal Blue akmods image) or when `dnf upgrade --assumeno` against the published tier shows Fedora has updates. An unrecognised
   `dnf` answer fails the job instead of counting as "unchanged".
 - **Flatpak seed, `os-image-flatpak-seed`**: a sibling of the Oculus layers, built from tier 1, holding only
   `/usr/lib/oculus/flatpak-seed`. It has its own fingerprint (preinstall list and the apps' OCI digests) and refreshes
   independently.
 - **Oculus layers** (the final image `FROM` tier 1): the `oculus-*` RPMs, `rootfs/`, config, initramfs, and a `COPY` of the
   seed.
-- **NVIDIA kmod** (`os-image-nvidia`): keyed on kernel, driver, signing certificate and build scripts only, with no
-  calendar component, so an unchanged module is never rebuilt or re-published.
+- **NVIDIA kmod**: no longer built or cached by Oculus; it is Universal Blue's prebuilt akmods image, pinned by digest
+  (ADR 0014). An unchanged digest keeps tier 1 unchanged.
 - **Deterministic layers:** `--timestamp 1` and `dracut --reproducible`, so identical inputs give identical layer digests.
 - **Rechunk tier 1 only** (`rpm-ostree compose build-chunked-oci`, following the previous tier as the layer plan), when it
   rebuilds. A Fedora update then re-ships only the packages that changed rather than whole `dnf` layers.
