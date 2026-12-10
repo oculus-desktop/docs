@@ -27,9 +27,9 @@ oculus-initial-setup ─┤ upstream-fork-updated
 
 Senders only dispatch on pushes to `main` (forks) or after a successful build/sign/push, never from pull requests.
 `os-image` also rebuilds nightly, and every receiving workflow has `workflow_dispatch` for manual runs.
-Every os-image build first resolves the newest NVIDIA driver and the newest kernel that builds with it
-(`os-image/nvidia/ci-select.sh`), so a new NVIDIA release is picked up by the next nightly run; a kernel that does not
-build is held back and reported as an issue (ADR 0006). The installer ISO uses the kernel of the image it is built from.
+Every os-image build first resolves the NVIDIA driver and kernel of the newest Universal Blue NVIDIA akmods image
+(`os-image/nvidia/ci-select.sh`), so a new NVIDIA release is picked up by the next nightly run; while their akmods trail
+Fedora's newest kernel the kernel is held back and reported as an issue (ADR 0014). The installer ISO uses the kernel of the image it is built from.
 
 ## The GitHub App
 
