@@ -21,10 +21,13 @@ oculus-initial-setup ─┤ upstream-fork-updated
 | Event | Sender → receiver | `client_payload` | Receiving workflow |
 |---|---|---|---|
 | `upstream-fork-updated` | `oculus-installer`, `oculus-initial-setup` → `packages` | `repo` (fork name) | `build-rpms.yml` |
+| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
 | `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
 | `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
 | `installer-release` | `installer` → `website` | `version`, `image`, `image_digest`, `base_url`, `files[]` (`name`, `url`, `sha256`) | `update-downloads.yml` |
 
+Our own Flatpak apps (`apps.yml` entries hosted in `oculus-desktop`) are tracked at `ref: main`, so a merge to main rebuilds that app
+in the Flatpak remote without a release; third-party and elementary apps are picked up by the remote's daily run.
 Senders only dispatch on pushes to `main` (forks) or after a successful build/sign/push, never from pull requests.
 `os-image` also rebuilds nightly, and every receiving workflow has `workflow_dispatch` for manual runs.
 Every os-image build first resolves the NVIDIA driver and kernel of the newest Universal Blue NVIDIA akmods image
@@ -35,7 +38,7 @@ Fedora's newest kernel the kernel is held back and reported as an issue (ADR 001
 
 * Name: **oculus-desktop-dispatch**, owned by the `oculus-desktop` organization.
 * Permissions: Contents (write), Actions (write), Metadata (read).
-* Installed on: `oculus-installer`, `oculus-initial-setup`, `packages`, `os-image`, `installer`, `website`.
+* Installed on: `oculus-installer`, `oculus-initial-setup`, `oculus-code`, `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `packages`, `flatpak-remote`, `os-image`, `installer`, `website`.
 * Secrets `OCULUS_APP_ID` and `OCULUS_APP_PRIVATE_KEY` are set on each sending repository (repository secrets;
   organization secrets would need an `admin:org` token). Moving them to organization level later needs no workflow change.
 * Rotating the key: generate a new private key in the App settings, update the secret in each repo, delete the old key.
