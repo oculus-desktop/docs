@@ -39,9 +39,9 @@ Fedora's newest kernel the kernel is held back and reported as an issue (ADR 001
 * Name: **oculus-desktop-dispatch**, owned by the `oculus-desktop` organization.
 * Permissions: Contents (write), Actions (write), Metadata (read).
 * Installed on: `oculus-installer`, `oculus-initial-setup`, `oculus-code`, `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `packages`, `flatpak-remote`, `os-image`, `installer`, `website`.
-* Secrets `OCULUS_APP_ID` and `OCULUS_APP_PRIVATE_KEY` are set on each sending repository (repository secrets;
-  organization secrets would need an `admin:org` token). Moving them to organization level later needs no workflow change.
-* Rotating the key: generate a new private key in the App settings, update the secret in each repo, delete the old key.
+* Secrets `OCULUS_APP_ID` and `OCULUS_APP_PRIVATE_KEY` are organization secrets visible to all repositories. The older sending repositories
+  may still carry repository-level copies of a previous key; those take precedence, so delete them when rotating.
+* Rotating the key: generate a new private key in the App settings, update the organization secret, delete the old key.
 
 ## Release assets
 
