@@ -1,6 +1,6 @@
 # ADR 0006: Native NVIDIA support in the image
 
-- Status: Accepted
+- Status: Accepted; the module source and signing key were replaced by ADR 0014
 
 ## Context
 NVIDIA GPUs need NVIDIA's own kernel modules and userspace for acceleration, Wayland and power management. The image is
@@ -8,7 +8,7 @@ immutable (`/usr` read-only, host package changes denied), so a runtime driver m
 tab, backed by `ubuntu-drivers`) cannot work and was removed.
 
 ## Decision
-- **One image, driver built in.** NVIDIA's **official** Fedora repo is the source (build-time only). NVIDIA lags new Fedora
+- **One image, driver built in.** (Source superseded by ADR 0014: Universal Blue akmods, not NVIDIA's repo.) NVIDIA's **official** Fedora repo is the source (build-time only). NVIDIA lags new Fedora
   releases, so the build uses the newest `fedora<N>` repo that carries the driver (currently `fedora44` on Fedora 45).
 - **Open kernel modules** (Turing and newer), built with DKMS in a build stage against the single pinned image kernel and
   packaged as `oculus-nvidia-kmod`, which provides `nvidia-kmod` so the userspace RPMs install without a toolchain.
