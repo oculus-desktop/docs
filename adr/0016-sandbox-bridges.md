@@ -18,6 +18,8 @@ Some apps want to start things outside their sandbox: Lutris runs `flatpak-spawn
   - `Install` opens Software (`appstream://<id>`); the user decides. There is no uninstall.
 - **Steam games stay on the portal path**: apps start them with `xdg-open steam://...`, which the OpenURI portal hands to the Steam Flatpak.
 
+- **Tunnel bridge** (`com.oculusdesktop.TunnelBridge`, in `oculus-settings-daemon`): opens AWS SSM port-forwarding tunnels with the host's AWS profiles for Sequeler. See ADR 0017.
+
 ## Consequences
 - Apps that have nothing to do with a bridge cannot see it; apps that want one get a short, fixed list of things they can do instead of the host.
 - Lutris needs two small shims (`pantheon-terminal` and `oculus-flatpak`) and a downstream patch for `lutris/util/flatpak.py` (ADR 0015); Flathub's `--filesystem=<dir>` and `--command=` for other Flatpaks are not honoured.

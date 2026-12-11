@@ -11,7 +11,8 @@ or Docker-compatible rootless container story, so those parts are designed here.
 ## Decision
 - **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, gcr, mkcert, nss-tools, podman-docker,
   podman-compose, everyday CLI tools (ripgrep, fd, bat, eza, fzf, zoxide, tmux, direnv, yq, btop, just), FIDO/smartcard support
-  (libfido2, pcsc-lite, yubikey-manager) and android-tools. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper,
+  (libfido2, pcsc-lite, yubikey-manager), android-tools and the cloud CLIs awscli2 and azure-cli. AWS's `session-manager-plugin`
+  (needed for `aws ssm start-session`; not in Fedora) is AWS's own RPM in tier 2, at a pinned version and checksum. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper,
   delta pager, `git dft` for difftastic. No identity or branch policy.
 - **mise (Oculus layer):** installed from the `jdxcode/mise` COPR in tier 2. Tier 2 is rebuilt on every CI run (ADR 0008), so
   each daily build takes the newest mise without pinning. The repo file is removed in the same `RUN`.
