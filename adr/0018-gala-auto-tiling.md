@@ -103,8 +103,9 @@ first choice for flipping a split, `Super+O`, is gnome-settings-daemon's rotatio
 
 ## Implementation status
 All six phases are implemented in `oculus-gala` (with the UI parts in `oculus-quick-settings`, `oculus-settings-desktop` and
-`oculus-shortcut-overlay`) and covered by headless tests. None of it has run in a live session yet, and the multi-monitor
-paths have only run on one virtual monitor.
+`oculus-shortcut-overlay`) and covered by headless tests, including a test with two virtual monitors (a layout per monitor,
+focus and move across them). None of it has run in a live session yet, and dragging a window across monitors with the
+mouse is untested.
 
 What differs from the plan above or is still open:
 - **Instant relayouts.** Windows jump to their slots. Only the drop preview and the active-window frame fade (and not at
@@ -115,5 +116,6 @@ What differs from the plan above or is still open:
   answered (or a second has passed), because a window still at its old size looks like a refusal. A refusal that teaches
   the layout a new minimum size is not counted towards the loop breaker.
 - **Drag and drop:** dropping on the middle of a tile swaps, dropping in the outer quarter of an edge splits that side,
-  dropping elsewhere returns the window. Dragging between monitors works through the normal monitor change, untested.
+  dropping elsewhere returns the window. Dragging between monitors works through the normal monitor change; the move
+  itself is tested with two monitors, the mouse drag is not.
 - The default float list for Steam and Wine helper windows is empty until checked against the real applications.
