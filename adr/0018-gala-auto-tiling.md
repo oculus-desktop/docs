@@ -108,10 +108,14 @@ focus and move across them). None of it has run in a live session yet, and dragg
 mouse is untested.
 
 What differs from the plan above or is still open:
-- **Instant relayouts.** Windows jump to their slots. Only the drop preview and the active-window frame fade (and not at
-  all under reduced motion). Animating the windows themselves needs Gala's size-change effect path and was left out.
-- **Windowed games.** Fullscreen windows leave the layout, and the float list is a setting, but windows are not floated by
-  GameMode process yet because Gala's `GameMode` does not map games to windows.
+- **Slide, not resize.** A window that was already placed slides to its new slot (180 ms, its picture eased from the old
+  position); the content itself resizes at once, because the client redraws at the new size. A new window just appears.
+  Nothing slides under reduced motion or while GameMode is active, across monitors or workspaces, or while the multitasking
+  view is open. The drop preview and active-window frame fade the same way.
+- **Windowed games.** Gala's `GameMode` now reads the daemon's game list (`ListGames` and the register/unregister signals).
+  A window whose process is a registered game, or runs under one (Wine and Proton children are found by walking parent
+  processes), leaves the layout and is tiled again when the game exits. Tested with a stand-in game list, not with the
+  real daemon. The default float list is still empty.
 - **The state machine** differs in detail from the description: a window only counts as having refused a size once it has
   answered (or a second has passed), because a window still at its old size looks like a refusal. A refusal that teaches
   the layout a new minimum size is not counted towards the loop breaker.
