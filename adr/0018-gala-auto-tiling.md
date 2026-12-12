@@ -100,3 +100,20 @@ first choice for flipping a split, `Super+O`, is gnome-settings-daemon's rotatio
 3. Keyboard: focus, move, resize, flip orientation, per-monitor layouts.
 4. UI and DBus: Quick Settings toggle, the Multitasking page in Settings, the shortcut overlay.
 5. Mouse: drag to swap or split with preview, edge-drag resize, animation polish, active-window hint.
+
+## Implementation status
+All six phases are implemented in `oculus-gala` (with the UI parts in `oculus-quick-settings`, `oculus-settings-desktop` and
+`oculus-shortcut-overlay`) and covered by headless tests. None of it has run in a live session yet, and the multi-monitor
+paths have only run on one virtual monitor.
+
+What differs from the plan above or is still open:
+- **Instant relayouts.** Windows jump to their slots. Only the drop preview and the active-window frame fade (and not at
+  all under reduced motion). Animating the windows themselves needs Gala's size-change effect path and was left out.
+- **Windowed games.** Fullscreen windows leave the layout, and the float list is a setting, but windows are not floated by
+  GameMode process yet because Gala's `GameMode` does not map games to windows.
+- **The state machine** differs in detail from the description: a window only counts as having refused a size once it has
+  answered (or a second has passed), because a window still at its old size looks like a refusal. A refusal that teaches
+  the layout a new minimum size is not counted towards the loop breaker.
+- **Drag and drop:** dropping on the middle of a tile swaps, dropping in the outer quarter of an edge splits that side,
+  dropping elsewhere returns the window. Dragging between monitors works through the normal monitor change, untested.
+- The default float list for Steam and Wine helper windows is empty until checked against the real applications.
