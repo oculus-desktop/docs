@@ -1,6 +1,6 @@
 # ADR 0018: Auto-tiling in Gala
 
-- Status: Proposed
+- Status: Accepted
 
 ## Context
 Oculus's Gala (the Pantheon compositor, a Mutter plugin) has half-screen tiling only: `toggle-tiled-left/right` and the drag
