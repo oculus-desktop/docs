@@ -3,7 +3,7 @@
 - Status: Proposed
 
 ## Decision
-On computers with a TPM, a user can set a PIN of 6 to 12 digits that stands in for the password at the login screen and
+On computers with a TPM, a user can set a PIN of 4 to 12 digits that stands in for the password at the login screen and
 lock screen. The PIN authorises a key inside the TPM; the account password is encrypted to that key; a PAM module used
 only by those two screens turns the PIN back into the password. The code is in `oculus-keyring`.
 
