@@ -31,3 +31,7 @@ app, a Flatpak whose only permission beyond a window is talking to that service.
   until the kernel has a driver.
 - The app and the image update separately, so `com.oculusdesktop.Lighting1` only gains members.
 - Settings belong to the computer, not to a user, and effects also run at the login screen.
+
+## The app is not preinstalled
+
+The Lighting app is not in the default app set. The System Settings page installs it from the Oculus remote with one click.
