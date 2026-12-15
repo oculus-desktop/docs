@@ -21,7 +21,7 @@ oculus-initial-setup ─┤ upstream-fork-updated
 | Event | Sender → receiver | `client_payload` | Receiving workflow |
 |---|---|---|---|
 | `upstream-fork-updated` | `oculus-installer`, `oculus-initial-setup` → `packages` | `repo` (fork name) | `build-rpms.yml` |
-| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
+| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `oculus-lighting` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
 | `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
 | `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
 | `installer-release` | `installer` → `website` | `version`, `image`, `image_digest`, `base_url`, `files[]` (`name`, `url`, `sha256`) | `update-downloads.yml` |
