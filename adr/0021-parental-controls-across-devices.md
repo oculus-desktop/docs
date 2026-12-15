@@ -11,6 +11,7 @@ root, `oculus-family-agent` in each session); Screen Time & Limits is its front 
 - The daemon enforces what `malcontent` only records: time limits, app blocks and software installs.
 - Requests from a child are sealed and can be carried by any Oculus computer on the tailnet, or by a relay container,
   when parent and child are not on at the same time.
+- A supervised account may install and restart into system updates (`bootc upgrade`) without asking; rollback still asks.
 - Website blocking uses maintained block lists through `malcontent`, in host and Oculus runtime apps.
 - A parent can see a supervised screen (view-only, announced) or open a desktop of their own that nobody at the computer
   sees. Both run `gnome-remote-desktop-daemon --oculus-assist` with a password made for one connection.
