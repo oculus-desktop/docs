@@ -34,6 +34,9 @@ Every os-image build first resolves the NVIDIA driver and kernel of the newest U
 (`os-image/nvidia/ci-select.sh`), so a new NVIDIA release is picked up by the next nightly run; while their akmods trail
 Fedora's newest kernel the kernel is held back and reported as an issue (ADR 0014). The installer ISO uses the kernel of the image it is built from.
 
+Some third-party RPMs follow their upstream's releases by themselves: every `packages/specs/oculus-*/UPSTREAM` file names a
+GitHub repository, and `packages/.github/workflows/follow-upstream.yml` checks it daily (now: zypak).
+
 ## The GitHub App
 
 * Name: **oculus-desktop-dispatch**, owned by the `oculus-desktop` organization.
