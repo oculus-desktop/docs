@@ -4,7 +4,7 @@ Date: 2026-12-16
 
 ## Status
 
-Accepted. Not yet released.
+Accepted.
 
 ## Context
 
