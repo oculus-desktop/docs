@@ -21,5 +21,15 @@ Baseline checked on the host (2026-12-06, kernel 7.3.7-300.fc45, bluez 5.88, ste
 
 ## Consequences
 - Only the Switch Pro Controller over Bluetooth is verified on hardware. Joy-Con, DualSense, DualShock 4, Xbox and 8BitDo rely on upstream drivers and `steam-devices`, and are marked unverified until someone with the hardware tests them.
-- Xbox Series over a dongle or Bluetooth beyond what `hid-microsoft` supports (`xone`, `xpadneo`) is out of scope until the out-of-tree module and Secure Boot story is settled.
+- Xbox pads over the wireless adapter and over Bluetooth use `xone` and `xpadneo` (see below); without the Secure Boot approval, Bluetooth pads stay on `hid-microsoft` and do not prompt.
 - Open checks on the real image: reconnect by pressing a button after sleep, battery in the Power indicator (UPower `GAMING_INPUT`), rumble, and gyro through Steam Input with `hid_nintendo` loaded.
+
+## Update: out-of-tree drivers (2026-12)
+
+- The image installs Universal Blue's prebuilt `xone`, `xpadneo`, `openrazer` and `v4l2loopback` modules for the same kernel as NVIDIA's (ADR 0014, `os-image/drivers/install.sh`). `wl` is left out because its package disables the built-in Broadcom drivers.
+- Narrower than upstream's packaging: `mt76x2u` stays enabled (only the Xbox adapter's IDs are moved to `xone`), OpenRazer drives keyboards and mice only (headsets and accessories stay with OpenRGB), and `xpadneo`'s rules act only when its module has loaded.
+- The adapter's firmware is Microsoft's and is not in the image: Game Controllers settings offers to download it, under Microsoft's terms, to `/var/lib/oculus/firmware`.
+- Secure Boot approval is asked for only when such hardware is present; the virtual camera has its own notice in Sharing.
+- `xone` stopped active upstream maintenance in July 2026. If it stops building for a new kernel, drop it rather than hold the kernel back.
+- The virtual camera is loaded by `oculus-virtual-camera.service`, not `modules-load.d`: without the Secure Boot approval the latter leaves `systemd-modules-load` failed.
+- Checked in a Secure Boot VM: no prompt without matching hardware, the modules are refused before approval and load after it, and the virtual camera carried a test feed. Unverified on hardware: Xbox pads and adapter, Razer keyboards and mice.

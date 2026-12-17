@@ -21,6 +21,7 @@ their key (`CN=ublue kernel`).
   `/usr/share/oculus/secureboot/legacy/` for that purpose) together with the new key, so one restart covers both.
   MokManager always asks for confirmation of a deletion at the next boot; that cannot be skipped.
 - `oculus-nvidia-gate` recognises the `ublue kernel` key.
+- The gaming hardware modules (ADR 0013) come from the same publisher (`ghcr.io/ublue-os/akmods`, tagged by kernel, pinned by digest) and are signed with the same key. Because the enrollment is no longer only about NVIDIA, `oculus-nvidia-mok` keeps its name but lists why approval is needed.
 
 ## Consequences
 - EAC games work with the NVIDIA modules; Oculus no longer holds a signing key that could be lost or leaked.
