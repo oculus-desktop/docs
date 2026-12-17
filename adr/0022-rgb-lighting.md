@@ -11,8 +11,9 @@ app, a Flatpak whose only permission beyond a window is talking to that service.
 - Raw device access goes to the server's group, not to the signed-in user, so no desktop app can write to SMBus.
 - Motherboard, memory and graphics card lighting is looked for by default; Settings can turn it off.
 - A device is not written to until the user changes it.
-- Music effects: a per-user service reads the monitor of the default output, never a microphone, and sends only the
-  loudness of sixteen bands.
+- Music effects: a per-user service reads the monitor of the default output, never a microphone unless the user picks
+  one, and sends only the loudness of sixteen bands. The user can choose another output's monitor, audio tunnelled from
+  another computer or an input (`AudioSource`, API 3); the service lists what can be heard from what the listener finds.
 - The only OpenRGB changes we carry are the socket, the i2c switch, four Lenovo keyboard IDs and leaving out an Acer
   mode its protocol notes warn against.
 
