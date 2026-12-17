@@ -12,7 +12,7 @@ The Oculus Flatpak remote should offer Lutris, built the way Steam is (ADR 0014)
   | Flathub | Oculus | Replaced by |
   |---|---|---|
   | `--talk-name=org.freedesktop.Flatpak` | removed | Steam through `xdg-open steam://` (OpenURI portal); other Flatpak apps and terminals through the two bridges |
-  | `--filesystem=home` | removed | `~/Games`, `/run/media`, `/media`, `xdg-download:ro`, and the file chooser portal for anything else; `xdg-data/applications:create` and `xdg-data/icons:create` so Lutris can write its menu launchers |
+  | `--filesystem=home` | removed | `~/Games`, `/run/media`, `/media`, `/var/mnt:ro` (second drives: read-only until the user allows a folder on one, ADR 0016's `AddGamesFolder`), `xdg-download:ro`, and the file chooser portal for anything else; `xdg-data/applications:create` and `xdg-data/icons:create` so Lutris can write its menu launchers |
   | `--filesystem=~/.var/app/com.valvesoftware.Steam:ro` | narrowed | only `.../.local/share/Steam/steamapps:ro`. Steam's login state (`config/`, `userdata/`) is not shared |
   | `--talk-name=org.freedesktop.ScreenSaver` | removed | the settings daemon already inhibits idle while a controller is in use; SDL and Wine use the Inhibit portal |
   | (new) | `--talk-name=com.oculusdesktop.terminal.Launcher`, `--talk-name=com.oculusdesktop.AppBridge` | the bridges. Each is its own bus name owned by a service that offers a few fixed methods; never an app's own name |
@@ -43,7 +43,7 @@ The Oculus Flatpak remote should offer Lutris, built the way Steam is (ADR 0014)
 - **Not preinstalled.**
 
 ## Consequences
-- People with Flathub's Lutris keep it; both use the same app ID and data directory. Lutris installer scripts that need the home folder (a game installed to another path) ask for it through the file chooser portal; a script that writes outside `~/Games` and the drives fails.
+- People with Flathub's Lutris keep it; both use the same app ID and data directory. Lutris installer scripts that need the home folder (a game installed to another path) ask for it through the file chooser portal; a script that writes outside `~/Games` and the drives fails. A second drive under `/var/mnt` is visible read-only; the installer's "Select installation directory" page says when the location is read-only and offers "Allow writing to a folder…" (patch 0005): the user picks a folder in a dialog of the settings daemon, Lutris restarts once and reopens the same installation with the folder filled in.
 - Lutris's Flatpak runner starts only apps the bridge's policy allows (games, and listed launchers), with no `--command` or `--filesystem` options.
 - A Windows game that wants a terminal gets an Oculus Terminal tab labelled as running inside Lutris's sandbox.
 - The overlay needs attention whenever Flathub restructures its manifest or Lutris its code.
