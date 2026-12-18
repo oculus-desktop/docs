@@ -13,6 +13,7 @@ The Oculus remote is the only default remote (ADR 0005), so people who want Spot
 - **Chrome is marked** `bypasses-parental-controls`, so Oculus Software and the family service warn supervised accounts.
 - **Chrome's policy is bound by `flatpak run`.** Chrome reads `/etc/opt/chrome/policies`, and its launcher creates that at every start. Our runtime's `/etc/opt` is read-only, so the patched Flatpak gives Chrome an empty writable one (which is also how this computer's own Chrome policies reach it), and for users with a web filter binds Chromium's policy read-only at `managed/`.
 - **Permissions are Flathub's**, and drift fails the build.
+- **TigerVNC Viewer** (`org.tigervnc.vncviewer`) is added from Flathub's `master`, not preinstalled. Unlike the others it is built from source (GPL-2.0) into our image. FLTK and PAM, which Flathub's manifest also builds, are Fedora's packages (`apps/rpm-bundles/org.tigervnc.vncviewer.*`).
 
 ## Consequences
 - Upstream states no license for these four Flathub packaging repositories (the three apps and the Chromium BaseApp), as with Discord (ADR 0019).
