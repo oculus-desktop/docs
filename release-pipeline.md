@@ -21,7 +21,7 @@ oculus-initial-setup ─┤ upstream-fork-updated
 | Event | Sender → receiver | `client_payload` | Receiving workflow |
 |---|---|---|---|
 | `upstream-fork-updated` | `oculus-installer`, `oculus-initial-setup` → `packages` | `repo` (fork name) | `build-rpms.yml` |
-| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `oculus-lighting` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
+| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `oculus-lectern`, `oculus-lighting` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
 | `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
 | `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
 | `installer-release` | `installer` → `website` | `version`, `image`, `image_digest`, `base_url`, `files[]` (`name`, `url`, `sha256`) | `update-downloads.yml` |
@@ -41,7 +41,7 @@ GitHub repository, and `packages/.github/workflows/follow-upstream.yml` checks i
 
 * Name: **oculus-desktop-dispatch**, owned by the `oculus-desktop` organization.
 * Permissions: Contents (write), Actions (write), Metadata (read).
-* Installed on: `oculus-installer`, `oculus-initial-setup`, `oculus-code`, `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `packages`, `flatpak-remote`, `os-image`, `installer`, `website`.
+* Installed on: `oculus-installer`, `oculus-initial-setup`, `oculus-code`, `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `oculus-lectern`, `packages`, `flatpak-remote`, `os-image`, `installer`, `website`.
 * Secrets `OCULUS_APP_ID` and `OCULUS_APP_PRIVATE_KEY` are organization secrets visible to all repositories. The older sending repositories
   may still carry repository-level copies of a previous key; those take precedence, so delete them when rotating.
 * Rotating the key: generate a new private key in the App settings, update the organization secret, delete the old key.
