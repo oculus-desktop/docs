@@ -9,11 +9,11 @@ Omarchy was the reference: it ships `mise` and installs languages on request (`o
 or Docker-compatible rootless container story, so those parts are designed here.
 
 ## Decision
-- **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, gcr, mkcert, nss-tools, podman-docker,
+- **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, git-credential-azure, gcr, mkcert, nss-tools, podman-docker,
   podman-compose, everyday CLI tools (ripgrep, fd, bat, eza, fzf, zoxide, tmux, direnv, yq, btop, just), FIDO/smartcard support
   (libfido2, pcsc-lite, yubikey-manager), android-tools and the cloud CLIs awscli2 and azure-cli. AWS's `session-manager-plugin`
-  (needed for `aws ssm start-session`; not in Fedora) is AWS's own RPM in tier 2, at a pinned version and checksum. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper,
-  delta pager, `git dft` for difftastic. No identity or branch policy.
+  (needed for `aws ssm start-session`; not in Fedora) is AWS's own RPM in tier 2, at a pinned version and checksum. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper (stores tokens), `git-credential-azure` scoped to
+  `dev.azure.com` (browser sign-in to Azure Repos, listed after oo7), delta pager, `git dft` for difftastic. No identity or branch policy.
 - **mise (Oculus layer):** installed from the `jdxcode/mise` COPR in tier 2. Tier 2 is rebuilt on every CI run (ADR 0008), so
   each daily build takes the newest mise without pinning. The repo file is removed in the same `RUN`.
 - **Missing commands forward to mise:** `/etc/profile.d/oculus-mise.sh` defines a `command_not_found` handler (bash and zsh,
@@ -46,6 +46,9 @@ or Docker-compatible rootless container story, so those parts are designed here.
 ## Consequences
 - The local CA is trusted for all domains by every user of the machine and its key is readable by `wheel`. This matches mkcert's
   usual model; wheel members are administrators already. `oculus-mkcert-ca --rotate` regenerates it.
-- The mise fallback works in interactive shells only; IDEs and scripts see a plain "command not found".
+- Tools mise has installed are on the session PATH (`oculus-session-env` appends `~/.local/share/mise/shims`), so IDEs and scripts run them by
+  name. The install-on-first-use fallback works in interactive shells only; elsewhere an uninstalled tool is a plain "command not found".
+- Azure Repos credentials are keyed by the username in the URL (organization or account email). `oculus-dev azure <org> [account]` writes a
+  per-organization URL rewrite; `credential.useHttpPath` is deliberately not used because it signs in again for every repository.
 - Passphrase-protected SSH keys prompt once per key (with "remember" ticked) and then never again, across reboots.
 - The image gets larger by the dev packages (tier 1) and mise (tier 2, small).
