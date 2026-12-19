@@ -17,6 +17,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0012](adr/0012-antigravity-runs-commands-on-the-host.md) | The Antigravity IDE runs its terminal and git on the host |
 | [ADR 0013](adr/0013-game-controllers.md) | Game controller support |
 | [ADR 0014](adr/0014-steam.md) | Steam on the Oculus runtime |
+| [ADR 0029](adr/0029-flatpak-contracts.md) | Contractor actions from Flatpak apps, and Archives |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
