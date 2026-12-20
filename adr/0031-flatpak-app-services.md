@@ -106,13 +106,19 @@ System Settings, Security & Privacy, App Access. Any new device ID asks again.
 that is running. Sharing a folder asks for that person's password, naming the folder, and hidden folders are refused.
 `Active=yes` refuses a request from a remote login. Callers are identified by their whole cgroup path.
 
+**An app and its services reach only each other.** The patched Flatpak gives an app only its own service names,
+whatever its metadata or an override says. Each service's proxy asks the host (`Admits`) about every peer it doesn't
+talk to before passing on a call, and passes only the service's own app, installed for everyone; a user service also
+only from its own user. So a service need not check who calls it. The patched `xdg-dbus-proxy` does this (`--ask`).
+
 **Accounts go with the app.** Its accounts and groups are removed when it is uninstalled. Its files stay, owned by
 root.
 
 **Known limits.**
 - A grant with one of the administrator capabilities is as good as root; the confinement only reduces accidents.
-- Any unsandboxed process running as you can use your own services' session bus socket.
-- The patched Flatpak gives an app only its own service names, whatever its metadata or an override says. An app
-  with the whole session or system bus (`--socket=`) is not filtered, and a service does not yet check its callers
-  itself unless it asks (`CheckCaller`, `IsOwnApp`): both need a patched `xdg-dbus-proxy`.
+- Which app a process is comes from the `/.flatpak-info` in its root. A sandboxed app can't change its own, but any
+  unsandboxed process can make one up (with `bwrap`), so it can pass as any app: as you, to your services; as any
+  local user with a shell, to system services. Polkit, approvals and the services' own checks still apply.
+- An app with the whole session bus (`--socket=session-bus`) can start unsandboxed processes, so it is one of those.
+  Its bus is not filtered; the services refuse it like any other app unless it does that.
 - A helper can't use `openat2`, which `RestrictSUIDSGID=` blocks.
