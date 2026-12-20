@@ -18,6 +18,8 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0013](adr/0013-game-controllers.md) | Game controller support |
 | [ADR 0014](adr/0014-steam.md) | Steam on the Oculus runtime |
 | [ADR 0029](adr/0029-flatpak-contracts.md) | Contractor actions from Flatpak apps, and Archives |
+| [ADR 0031](adr/0031-flatpak-app-services.md) | Services that a Flatpak ships |
+| [ADR 0032](adr/0032-strata.md) | Strata, snapshots of the home folder |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
