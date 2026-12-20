@@ -23,8 +23,12 @@ On an encrypted system disk, a home is a systemd-homed `subvolume`. Homes stay L
 - It waits for mains power and 2 GiB free, and says so; the person can sign in without migrating until it starts.
 - **Unencrypted computers** are offered in-place encryption before the login screen's user list. Skipping is final;
   Settings, Disks still does it. With a TPM and Secure Boot it can unlock without a passphrase: the recovery key is
-  shown first, sealed to the TPM on `/boot` until the volume is encrypted and the TPM enrolled, then removed. The
-  initramfs step stays in charge until then, so a power cut resumes.
+  shown first and sealed to the TPM on `/boot`. The
+  initramfs step stays in charge until then, so a power cut resumes. The sealed copy is kept until the computer has
+  started with the new unlock settings, so no start asks for the key unless the TPM cannot open the disk.
+- **Who agrees:** an administrator, chosen from a list on the login screen. On a child's computer that is a parent's
+  `parent-<name>` account, typed at the computer; this signs nobody in. There the recovery key is shown only after the
+  parent's password, and only a parent can dismiss the offer for good.
 - **Recovery keys** are 20 English words from the EFF long list (258 bits), marked with a LUKS token
   `oculus-recovery`. Existing letter keys can be exchanged (login screen once, or Disks). The old key is removed only
   after the new one has been typed back and tested.
