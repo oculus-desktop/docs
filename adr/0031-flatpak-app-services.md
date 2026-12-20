@@ -70,3 +70,12 @@ Software, and the app's services don't start for them until they do.
   find programs that run code outside the signed files; nothing enforces that.
 - An app with any machine access has to be installed for everyone.
 - Apps using it work only on Oculus Desktop.
+
+## Amendment (2026-12-20): contained actions and host steps
+A signed root helper could reach systemd and have an unrestricted unit started for it, so what was approved did not
+bound what it did. Actions now run in an SELinux domain that can't control systemd, use the system bus or write system
+configuration, and without `HostMounts` also can't see the D-Bus sockets or make new namespaces.
+
+So that contained apps can still do their work, an action can declare steps the host performs: `Stops=`/`Starts=`
+(units an image package offers), `Extensions=` (the app's own Flatpak extensions) and `Mount=` (folders a person
+chooses). Each is a grant: adding or changing one needs a new approval. The first user is Android apps (ADR 0030).
