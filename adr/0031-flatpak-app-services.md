@@ -19,8 +19,9 @@ timer activated), one polkit action per policy, and the D-Bus filtering between 
 
 - The app reaches only its own services (`com.oculusdesktop.Services.<app-id>.<service>`) and, for timers,
   `com.oculusdesktop.AppSchedules`. Services reach only the executor and the names their policy lists.
-- Root actions are declared commands or the app's own helpers, run in a transient unit with only the listed
-  capabilities and writable paths. Parameters are typed and filled by the executor.
+- Actions are commands the image offers or the app's own helpers, run in a transient unit with only the listed
+  capabilities and folders (see the 2026-12-20 containment amendment). Parameters are typed and filled by the
+  executor.
 
 **Only the Oculus remote.** A policy is honoured only for an app deployed from the remote named `oculus` at
 `oci+https://flatpakrepo.oculusdesktop.com`, and signed with the Oculus service key. `flatpak-remote` signs only apps
@@ -60,8 +61,8 @@ Software, and the app's services don't start for them until they do.
 ### policy.ini
 `[Manifest] App=` (must be the app's own ID), `[Service x]` (`Type`, `Activation`, `Exec`, `Home`, `Network`, `Talk`,
 `SystemTalk`, `Policies`, and `ScheduleAuth` for a system service on a timer), `[Timer x.y]` (`OnCalendar`, `Cron`, `AfterStart`, `Persistent`, `Enabled`, `UserEditable`),
-`[Policy x]` (`Description`, translatable as `Description[de]`, `Auth`, `Actions`), `[Action x]` (`Command` or `Helper`+`Arguments`, `Capabilities`,
-`Write`, `HostMounts`, `As`, `When`). `oculus-app-services/tests/example-policy.ini` uses all of it.
+`[Policy x]` (`Name` and `Description`, both translatable, `Capabilities`, `Persist`, `Auth`, `Actions`), `[Action x]`
+(`Command` or `Helper`+`Arguments`, `Capabilities`, `Write`, `Read`, `Then`, `HostMounts`, `As`, `When`). `oculus-app-services/tests/example-policy.ini` uses all of it.
 
 ## Consequences
 - A signed helper with `CAP_SYS_ADMIN` or host mounts is effectively root. The limits reduce accidents; they do not
@@ -79,3 +80,39 @@ configuration, and without `HostMounts` also can't see the D-Bus sockets or make
 So that contained apps can still do their work, an action can declare steps the host performs: `Stops=`/`Starts=`
 (units an image package offers), `Extensions=` (the app's own Flatpak extensions) and `Mount=` (folders a person
 chooses). Each is a grant: adding or changing one needs a new approval. The first user is Android apps (ADR 0030).
+
+## Amendment (2026-12-20): nothing beyond the declared capabilities and policies
+An adversarial review found ways for a signed app, or a local process, to get more than had been approved. The rule
+now is that a service holds only what its policy declares and the person was shown.
+
+**Helpers are confined.** An action runs as an account of its app's own, never as root, inside an empty root that holds
+`/usr`, a few files of `/etc`, the app's verified copy and the folders it listed. It has exactly the listed
+capabilities. A system service with `Capabilities=` is held the same way. A `HostMounts=` action can't have a root of
+its own and gets the other restrictions only. What insists on root (`waydroid init`) is a `Then=` command that the
+image ships and the host runs.
+
+**The image says what may be asked for.** `Command=` and `Then=` name commands in `commands.d`; `Write=` and `Read=`
+reach only `{store}`, `{caller.home}` and paths in `writable.d` or `readable.d`; `Talk=` and `SystemTalk=` only names in
+`talk.d`, never another app's services. Each entry can be limited to one app. All are under
+`/usr/share/oculus-app-services/`.
+
+**A policy is a named grant.** `Name=`, `Description=` and `Capabilities=` are shown at the password prompt, with our
+own words for each capability. `CAP_SYS_ADMIN`, `CAP_SETUID`, `CAP_SETGID` or `HostMounts=` always need an
+administrator's password: on every run, or once with `Persist=yes`, which the prompt says in so many words. A service
+on a timer or always running must persist such a grant, and never prompts. Persistent grants are listed and removed in
+System Settings, Security & Privacy, App Access. Any new device ID asks again.
+
+**Consent is checked where it matters.** A person's services start only while their own approval covers the version
+that is running. Sharing a folder asks for that person's password, naming the folder, and hidden folders are refused.
+`Active=yes` refuses a request from a remote login. Callers are identified by their whole cgroup path.
+
+**Accounts go with the app.** Its accounts and groups are removed when it is uninstalled. Its files stay, owned by
+root.
+
+**Known limits.**
+- A grant with one of the administrator capabilities is as good as root; the confinement only reduces accidents.
+- Any unsandboxed process running as you can use your own services' session bus socket.
+- The patched Flatpak gives an app only its own service names, whatever its metadata or an override says. An app
+  with the whole session or system bus (`--socket=`) is not filtered, and a service does not yet check its callers
+  itself unless it asks (`CheckCaller`, `IsOwnApp`): both need a patched `xdg-dbus-proxy`.
+- A helper can't use `openat2`, which `RestrictSUIDSGID=` blocks.
