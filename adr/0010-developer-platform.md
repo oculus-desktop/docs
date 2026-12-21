@@ -9,11 +9,15 @@ Omarchy was the reference: it ships `mise` and installs languages on request (`o
 or Docker-compatible rootless container story, so those parts are designed here.
 
 ## Decision
-- **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, git-credential-azure, gcr, mkcert, nss-tools, podman-docker,
+- **Packages (tier 1, Fedora):** git, git-lfs, gh, git-delta, difftastic, git-credential-oo7, gcr, mkcert, nss-tools, podman-docker,
   podman-compose, everyday CLI tools (ripgrep, fd, bat, eza, fzf, zoxide, tmux, direnv, yq, btop, just), FIDO/smartcard support
   (libfido2, pcsc-lite, yubikey-manager), android-tools and the cloud CLIs awscli2 and azure-cli. AWS's `session-manager-plugin`
-  (needed for `aws ssm start-session`; not in Fedora) is AWS's own RPM in tier 2, at a pinned version and checksum. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper (stores tokens), `git-credential-azure` scoped to
-  `dev.azure.com` (browser sign-in to Azure Repos, listed after oo7), delta pager, `git dft` for difftastic. No identity or branch policy.
+  (needed for `aws ssm start-session`; not in Fedora) is AWS's own RPM in tier 2, at a pinned version and checksum. `rootfs/etc/gitconfig` sets helpers only: oo7 credential helper (stores tokens), Git Credential Manager for
+  `dev.azure.com` (in place of oo7 there; its tokens are kept in the keyring too), delta pager, `git dft` for difftastic.
+  No identity or branch policy.
+- **Git Credential Manager (Oculus RPM):** not in Fedora; `oculus-desktop/packages` repacks upstream's release build and
+  follows new releases by itself. `git-credential-azure`, used before, always signed in at Microsoft's shared endpoint, so
+  Azure DevOps rejected its token where the organization's tenant was not the account's own, and it could not refresh one.
 - **mise (Oculus layer):** installed from the `jdxcode/mise` COPR in tier 2. Tier 2 is rebuilt on every CI run (ADR 0008), so
   each daily build takes the newest mise without pinning. The repo file is removed in the same `RUN`.
 - **Missing commands forward to mise:** `/etc/profile.d/oculus-mise.sh` defines a `command_not_found` handler (bash and zsh,
@@ -48,7 +52,8 @@ or Docker-compatible rootless container story, so those parts are designed here.
   usual model; wheel members are administrators already. `oculus-mkcert-ca --rotate` regenerates it.
 - Tools mise has installed are on the session PATH (`oculus-session-env` appends `~/.local/share/mise/shims`), so IDEs and scripts run them by
   name. The install-on-first-use fallback works in interactive shells only; elsewhere an uninstalled tool is a plain "command not found".
-- Azure Repos credentials are keyed by the username in the URL (organization or account email). `oculus-dev azure <org> [account]` writes a
-  per-organization URL rewrite; `credential.useHttpPath` is deliberately not used because it signs in again for every repository.
+- Azure Repos credentials are kept per organization (GCM reads it from the path, hence `credential.useHttpPath`).
+  `oculus-dev azure <org> <account>` picks the account ahead of the first sign-in, and replaces the URL rewrites that
+  earlier releases wrote.
 - Passphrase-protected SSH keys prompt once per key (with "remember" ticked) and then never again, across reboots.
 - The image gets larger by the dev packages (tier 1) and mise (tier 2, small).
