@@ -20,6 +20,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0029](adr/0029-flatpak-contracts.md) | Contractor actions from Flatpak apps, and Archives |
 | [ADR 0031](adr/0031-flatpak-app-services.md) | Services that a Flatpak ships |
 | [ADR 0032](adr/0032-strata.md) | Strata, snapshots of the home folder |
+| [ADR 0037](adr/0037-dictation-myna.md) | Dictation with Myna: engine choice, packages, interface |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
