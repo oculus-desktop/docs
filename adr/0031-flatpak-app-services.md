@@ -122,3 +122,17 @@ root.
 - An app with the whole session bus (`--socket=session-bus`) can start unsandboxed processes, so it is one of those.
   Its bus is not filtered; the services refuse it like any other app unless it does that.
 - A helper can't use `openat2`, which `RestrictSUIDSGID=` blocks.
+
+## Amendment (2026-12-22): system extensions, owned folders and the app's extra data
+An app that has to put software on the computer for everyone (Epic's Easy Anti-Cheat service, ADR 0039) had no way to, short of an image-provided
+command written for it. Three generic additions, each part of the access an administrator, or a parent, approves, and shown in Software, Security &
+Privacy and the parent's window:
+- `Sysext=<name>` on an action: its program may make `/var/lib/extensions/<name>.raw`; the host checks that nothing else in that folder changed, makes
+  the image root's, and runs `systemd-sysext refresh`. The app gets no systemctl.
+- `Owns=/var/lib/<name>`: a folder only this app writes, kept when the app is removed unless its uninstall action removes it.
+- `{app.extra}`: the installed app's extra data, read-only, as a path for `Read=` and `Arguments=`, so an action can use what the app downloaded. The
+  action must check what it reads against a hash in the signed policy.
+- `RootUser=yes` on an action: it runs as uid 0 of its own sandbox, not as the app's account, with only its listed capabilities. `/root` is the person's folder of the store.
+- `When=install`: the host runs the action as root each time a version is put in place; an app with only install and uninstall actions needs no service.
+- With `Sysext=` the host also labels the image's files by their paths, restarts the sockets named for the extension after merging, and stops them before it is removed.
+- `OnLaunch=yes` on an action of an `Auth=yes` policy: the settings daemon, and only it, runs it for the person starting a game launcher (`RunLaunchAction`).
