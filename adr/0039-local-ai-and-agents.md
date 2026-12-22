@@ -54,6 +54,13 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   `oculus-marble9`, plus a toolkit-free `oculus-marble-core` that holds the socket client.
 - **Nothing goes to a cloud model** unless the user signs in to one in Settings > AI. Cloud agents (Claude Code, Codex)
   use their own sign-in and are not part of the catalog.
+- **Cloud providers are optional and off by default.** Paid remote models (Claude, OpenAI, Gemini) can be added in
+  Settings > AI with a per-provider switch. Sign-in goes through the provider's own flow and the token is kept in the
+  keyring (oo7), never in a file. `oculus-models` forwards requests to a provider only for a model the user named, with
+  the provider's name shown in the Ask panel next to where it runs. Agents that bring their own login (Claude Code, Codex,
+  Antigravity's agent) keep using it; the Antigravity IDE's commands run on the host (ADR 0012). Encrypted mail and
+  private browser windows never go to a cloud provider, and on a child account a provider is off until a parent turns it
+  on. Not built: no provider layer exists yet, and each provider's terms for tokens used this way must be checked first.
 - **Family.** Every AI feature is off by default on child accounts. A parent enables each one through the Family
   approval flow, and malcontent restrictions apply to the creative apps and the agent launcher. Model downloads on a
   child account need approval.
