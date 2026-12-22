@@ -35,8 +35,29 @@ GSettings (`com.oculusdesktop.audionetwork`, `com.oculusdesktop.audioenhance`). 
   Default Media Receiver, and tells it a web address on this computer. The device's certificate is self-signed and is
   accepted only for the device found on the local network or entered by the user.
 - Casting makes an output `oculus-cast.<device>` (a null sink), makes it the default so playing programs move there,
-  and streams its monitor: `gst-launch-1.0 pulsesrc ! lamemp3enc` as MP3 over HTTP (chunked), served only to the
-  device's address. Stopping restores the previous default output and removes the sink.
+  and encodes its monitor once for the whole session: `gst-launch-1.0 pulsesrc ! lamemp3enc` (192 kbit/s, constant) into
+  a buffer of the last ninety seconds (`Stream.vala`). Stopping restores the previous default output and removes the sink.
+- **What is playing.** The service watches MPRIS (`Mpris.vala`) and follows the player behind the cast output (matched by
+  process id, name or desktop entry of the programs playing to the cast sink; otherwise the player that started playing
+  last). Each song is sent as its own queue item (`QUEUE_LOAD`, then `QUEUE_INSERT` for each new song) with its title,
+  artist, album and cover. The pieces are cut out of the buffered sound: when the player announces a new song the
+  service notes the last whole MP3 frame made so far, closes the old song's piece there and starts the new one. The
+  device plays an item to its end before it starts the next, so a song is not cut short and its title and cover change
+  when its sound does, whatever the device's delay (about 8 to 13 s on a Pixel Tablet). A song change is settled for 0.6 s
+  because players announce changes in steps. Local covers (`file://`) are served to the device only, if they are
+  images under 5 MB; `http(s)` covers are given to the device as they are. A per-device "song change timing" (0 to 2 s)
+  delays the cut for players that announce a song before it is heard. It cannot move the cut earlier: the device already has
+  the sound up to the live edge, so an earlier cut plays the end of the last song twice (tried). Switching "Show what is playing" off sends one item
+  with a fixed title.
+- **What a Chromecast needs.** Tried on a Pixel Tablet: it gets stuck buffering on a piece shorter than a few seconds (0.3 s
+  and 1 s always, 3 s sometimes), and on a piece it is given at the pace the sound is made, as it never has several
+  seconds ahead. So casting starts only once 8 s of sound are made (the sound is heard about 10 s after pressing Cast), a
+  piece is never shorter than 8 s (a quick run through songs becomes one piece, titled for the song playing when it is
+  cut), and if the device reports no progress for 20 s its queue is started over from the live sound (three times, then
+  casting stops). The encoder is constant-bitrate (`target=bitrate`), so a second of sound is 24,000 bytes.
+- **Feedback.** The device's own status (`MEDIA_STATUS`: current item, player state, idle reason) says which song it is
+  playing; the sound indicator (`CastRow`), the Cast tile's tooltip and `CastState` show that, not what the player
+  announced last. An error, another sender taking the device, or the last piece ending stops casting.
 - **Screen** casting picks a screen or window through the ScreenCast portal, then encodes picture (VP8) and sound (Opus)
   into one WebM stream so they stay in step. Both are several seconds behind, which is why sound and picture are sent
   together and audio-only casting never offers video.
@@ -66,7 +87,11 @@ GSettings (`com.oculusdesktop.audionetwork`, `com.oculusdesktop.audioenhance`). 
   borrow, so it is off by default, says so in the UI, and should be used on networks the user trusts.
 - A microphone is reachable by allowed devices while sharing is on.
 - The tunnel adds delay. Lights that follow a tunnelled source trail the speakers of the computer that plays it. Casting
-  trails by several seconds.
+  trails by several seconds (about 13 s on the one device tried).
+- A Pixel Tablet shows a song's title and cover 1 to 2 s after it starts playing that song (a viewer's report; the pieces
+  are cut within 0.05 s of the sound changing). The receiver's own screen cannot be adjusted and nothing was found to correct it.
+- Cutting an MP3 between frames can leave a very short glitch at the start of the next song, whose first frames may
+  need audio from the one before.
 - Audio is not encrypted by the protocol; WireGuard carries it on the tailnet. Casting and local sharing are in the clear.
 - Casting needs `gstreamer1`, and screen casting needs the PipeWire GStreamer plugin (`pipewire-gstreamer`).
 
@@ -81,8 +106,13 @@ listed address in and closed another. On one instance: the equalizer made `oculu
 microphone cleanup produced a clean input, combined output appeared and went away, a rule set the default output, and unsafe
 names were refused. Casting against a stand-in Chromecast (TLS, Cast messages): connect, launch, load and stop worked,
 the device fetched real MP3 data from the stream, and the default output was restored.
+Song titles on a real device (Pixel Tablet, 2026-12-22): queue items with chunked, unending-length bodies play, the
+device starts the next item only after the previous one ended, reports `FINISHED`, the current item and its position,
+fetches each item's cover over HTTP as the item starts, and shows its title, artist and cover. Run through the service
+(private PipeWire and session bus, a fake player announcing four tones): the device's reported track followed the tones
+about 13 s behind, one song at a time. Unit tests cover queue and status messages and cutting the stream at frames.
 
-Not verified: two computers on a real tailnet; a real Chromecast, and screen casting (portal, VP8/WebM); AirPlay (neither
+Not verified: two computers on a real tailnet; other Chromecast models, and screen casting (portal, VP8/WebM); matching a real player to the cast output by process (only the fallback was run); a player that pauses or skips songs very quickly; AirPlay (neither
 `shairport-sync` nor a speaker was available); night mode (the compressor package was not installed); the Network and
 Enhancements tabs, Cast tile and Cast Screen button running in their hosts (they compile; the Sound panels and the tile
 were type-checked alone); the firewall rules in a built image; Auracast.
