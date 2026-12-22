@@ -20,7 +20,12 @@ again that the system is not using the device.
 - **Protected volumes.** Anything backing `/`, `/var`, `/boot`, the EFI partition, swap or a home folder is never
   unmounted, formatted or deleted. It can be resized when that works while mounted.
 - **Mount at startup** is an `fstab` line by UUID under `/var/mnt`, with `nofail`.
-  Game launchers see `/var/mnt` read-only and a drive mounted later appears in them without a restart; a folder on it becomes writable for a launcher only when the user allows it from the launcher's install-location page (ADR 0016, `AddGamesFolder`).
+- **Use For Games** flags a partition (any non-system volume, on any drive, mounted anywhere) for the game launchers. The flag is the
+  filesystem UUID as a file in `/etc/oculus/game-drives.d`, written by `oculus-disks-helper games-drive`. The patched `flatpak run`
+  (`oculus-flatpak-game-drives.patch`) adds the flagged partitions' mount points to the sandbox of each launcher listed in
+  `/usr/share/oculus/game-launchers.conf` every time it starts, so a launcher that is already open has to be restarted. On filesystems with
+  owners the root of the partition is made sticky and world-writable like `/tmp`, so each user's launchers keep to their own folders.
+  Deleting, erasing or formatting a volume removes its flag. It replaces the per-folder `AddGamesFolder` grant (ADR 0016).
 - **TPM unlock** binds to PCR 7 only, so updates do not break it. It protects a drive that is removed or thrown away.
   It does not protect one stolen with the whole computer: `/boot` and the initramfs are not encrypted or signed.
   Closing that gap needs a signed unified kernel image. Encrypted data volumes are mounted at startup only this way,
