@@ -3,8 +3,8 @@
 - Status: Proposed
 
 ## Decision
-On computers with a TPM, a user can set a PIN of 4 to 12 digits that stands in for the password at the login screen and
-lock screen. The PIN authorises a key inside the TPM; the account password is encrypted to that key; a PAM module used
+On computers with a TPM, a user can set a PIN of 4 to 12 digits that stands in for the password at the login screen, the
+lock screen and PolicyKit prompts. The PIN authorises a key inside the TPM; the account password is encrypted to that key; a PAM module used
 only by those two screens turns the PIN back into the password. The code is in `oculus-keyring`.
 
 ## Rationale
@@ -22,4 +22,9 @@ need nothing new.
 - The key is not bound to boot measurements.
 - Remote sign-ins never accept the PIN. A lock screen that takes remote input (RDP) must use a PAM service without
   `pam_oculus_pin.so`.
+- PolicyKit prompts (`/etc/pam.d/polkit-1`) accept it too, but that service is also reached from SSH (`pkttyagent`) and
+  while an RDP client is connected. The module takes the argument `local-only`: it does nothing unless the parent of
+  `polkit-agent-helper-1` is in a local graphical logind session and gala has not created
+  `$XDG_RUNTIME_DIR/oculus-remote-client` (it does while an RDP client is connected). Anything it cannot tell counts as
+  remote; the password still works.
 - A password changed in System Settings keeps the PIN. After any other change, onboarding asks for it to be set up again.

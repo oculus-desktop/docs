@@ -19,4 +19,4 @@ We want the elementary OS Pantheon desktop without maintaining a deep fork. Chec
 - Every downstream patch is ours to maintain indefinitely, which is a further reason to keep the patch count small and prefer upstream `main` snapshots.
 - We own build, security-update and rebase work for about 40 components, and Fedora will not do it for us.
 - Mutter moves fast. Fedora 45 has mutter 51, and several elementary releases only support mutter 50, so some components build from `main` or need patches (see `packages/COMPONENTS.md`).
-- GitHub Packages has no RPM registry, hence the OCI wrapper. The repo is unsigned for now (`gpgcheck=0`, build-time only, not present in the final image). Signing RPMs with a project GPG key is future work. The `pantheon-repo` package must be public.
+- GitHub Packages has no RPM registry, hence the OCI wrapper. The repo was unsigned at first (`gpgcheck=0`); ADR 0034 signs the RPMs and makes the image build verify them. The repo is build-time only and not present in the final image. The `pantheon-repo` package must be public.
