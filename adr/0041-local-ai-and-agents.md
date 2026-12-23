@@ -95,3 +95,84 @@ Names and sizes come from secondary sources and must be checked against each mod
   generation on 8 GB, and whether renaming Epiphany carries all profile data across.
 - Open: licences of FLUX.2, Z-Image Turbo and the music models; ghcr storage and bandwidth limits for multi-GiB blobs; the
   names Drift, Atelier and Cabinet against existing Flatpaks and trademarks.
+
+## Inline code completions in Code (design, not built)
+Ghost-text suggestions as you type in `oculus-code`, from the local model service. Checked against the repo on
+2026-12-23; nothing here is implemented.
+
+**What the repo gives us.**
+- The service already forwards `POST /v1/completions` to `llama-server` unchanged (`oculus-models/src/Proxy.vala`), so a
+  raw prompt with fill-in-the-middle (FIM) tokens works with no service change. Chat completions are the wrong tool: a
+  chat template wraps the prompt and the model answers in prose.
+- The editor widget is GtkSourceView 5 (SDK 27.0). It has `CompletionProvider` (a popup list, which Code already uses
+  for the LSP and word plugins) but **no inline or ghost-text API**. Ghost text is ours to draw.
+- Code has no Marble dependency yet. `marble-core-1` (the socket client and `AiGate`, toolkit-free) is what it needs;
+  `marble-7` widgets are not needed. The Flatpak needs `--filesystem=xdg-run/oculus-models` and
+  `--talk-name=com.oculusdesktop.Models1`, as Quill has.
+- The catalog has no model that is known to do FIM. `qwen3-8b` (kind `coding`) and `devstral-small-2` are instruct
+  models, and neither is verified for FIM tokens. Their size is also wrong for typing latency.
+
+**Models.** Add a catalog kind `completion`, and one or two entries of a code base model that was trained with FIM:
+a Qwen2.5-Coder 1.5B (Apache 2.0; about 1 GiB at Q4) as the default, and a 7B for PCs with a 16 GB GPU. The 3B is
+under a research licence and is not used. Entries stay `"verified": false` until the card, the FIM tokens and the licence
+are checked. The FIM tokens belong in the catalog entry (`fim: {prefix, suffix, middle}`), not in Code, so a different
+model family needs no Code update. `find_chat_model` already skips nothing but music, image and video, so it must be taught to
+skip `completion` too, or Ask would pick the small base model.
+The service holds one model at a time and swaps on request. With a chat model and a completion model both in use,
+every keystroke pause would unload the chat model. **Open:** either let the service keep a second, small `llama-server`
+(the 1.5B model needs about 1.5 GiB), or use the one coding model for both. The first is the recommendation; it changes
+the service and its tests, so it is its own step.
+
+**Request.** `POST /v1/completions` with `{model, prompt: <|fim_prefix|>…<|fim_suffix|>…<|fim_middle|>, max_tokens: 64,
+temperature: 0, stop: [...], stream: true}`. Stops: the FIM end tokens, a blank line after a statement is complete, and
+the first line only in the first slice. Cancel the request (the `Cancellable` already in `ModelsClient`) on the next
+keystroke, so llama-server stops decoding.
+
+**Latency and debounce.** The goal is first text within about 300 ms of a pause. Wait 250 ms after the last edit
+(restarting on each edit), then ask. Do not ask while the completion popup is open, with a selection, in the middle of a
+word that the LSP is still completing, in a read-only or locked document, or when the service answered 403. Keep the window
+at 1,500 characters before the cursor and 500 after (about 600 tokens), so prompt processing stays within budget on
+the CPU. Show nothing when the answer is empty or the cursor has moved. An answer that arrives later than 2 s is dropped.
+
+**What leaves the editor.** Only the current document: the text around the cursor and the language name. Never other
+files, the project tree or the git state. No cross-file context in the first version; if added later it is opt-in per
+project and says what it sends. The request goes over the user's own socket and nowhere else. No completion for:
+a file that git ignores (`MonitoredRepository.path_is_ignored`), files named `.env*`, `*.pem`, `*.key`, `id_*`, `*secret*`
+or `*credentials*`, files outside a project that Code did not open from disk (unsaved scratch is allowed), and any
+document whose language is "text" or a lock file. These are not completed at all, so their text is never sent. Nothing is logged:
+no prompts, no suggestions.
+
+**Hiding.** Everything sits behind `Marble.AiGate.get_default ().available`. When it is false, the controller does not
+exist: no request, no ghost text, no preference row in Code's settings, no shortcut. The toggle itself ("Inline
+completions", default on once AI is on) is a Code setting under that gate. It starts false, so nothing is sent before
+the gate has answered. A child account has AI off until a parent allows it, so it gets none.
+
+**Device and battery.** The service decides the placement (ADR 0037): NPU, else GPU on mains, else CPU. A 1.5B model
+on the CPU is usable (short windows, 64 tokens). Rules on top: on battery, completions are **off by default** and
+the setting says why; the first request after the model is not loaded is not made (loading takes seconds): the loaded
+state comes from `GetLoaded` / `LoadedChanged`, and the first completion is requested only when the user has turned
+completions on, so the model is loaded by the first pause, not by opening a file. The model idles out after 30 s
+as for every model. A request in flight when the service says the GPU is on battery is allowed to finish.
+
+**Ghost text in the editor.** Draw one line of grey text after the cursor by overriding `Gtk.TextView.snapshot_layer`
+(`ABOVE_TEXT`) in `SourceView`, using a Pango layout in the theme's comment colour. Tab accepts, Escape or any other
+edit clears it, and Ctrl+Right accepts one word. Accepting inserts through the normal buffer path (one undo step).
+Multi-line suggestions would have to shift the lines below, which a drawn overlay cannot do, so the first slice
+shows only the first line. A later slice may insert the text into the buffer as tagged, uncommitted text. The popup
+(`CompletionProvider` with one proposal) is the fallback and needs no drawing, but it looks like the LSP list and
+steals Tab.
+
+**Testing without a GPU.**
+- Request builder, window cut, filters (ignored, secret names) and debounce: unit tests in Vala with no widget.
+- The client against `fake-llama-server.py` (already in `oculus-models/tests`), extended with a `/v1/completions`
+  answer that echoes the FIM prompt, so the test can assert that the prompt holds the current file only.
+- A real 0.5B Qwen model on CPU (`.build/real-model/`) for one smoke test that the path works end to end. It is
+  not a FIM model, so it proves the path and not the quality. Quality is judged on the desktop and laptop by hand.
+- Ghost text drawing and Tab accepts: off-screen GUI test (`.build/offscreen.sh`), with a stub that answers at once.
+- Gate: with `OCULUS_MODELS_SOCKET` pointing at a stub that answers `enabled: false`, no request is made.
+
+**First slice (recommended).** In this order: (1) catalog `completion` kind and the `fim` fields, plus
+`find_chat_model` skipping it; (2) Marble `ModelsClient.complete (model, prefix, suffix, max_tokens, cancel)`; (3) in Code,
+a `Completions` service object with the filters, debounce and gate, tested without widgets; (4) first-line ghost text
+in `SourceView`, Tab to accept. Not in the slice: a second resident model, multi-line text, other files as context,
+telemetry, per-language tuning.
