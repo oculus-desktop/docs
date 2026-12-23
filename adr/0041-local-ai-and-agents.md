@@ -116,8 +116,8 @@ Ghost-text suggestions as you type in `oculus-code`, from the local model servic
 a Qwen2.5-Coder 1.5B (Apache 2.0; about 1 GiB at Q4) as the default, and a 7B for PCs with a 16 GB GPU. The 3B is
 under a research licence and is not used. Entries stay `"verified": false` until the card, the FIM tokens and the licence
 are checked. The FIM tokens belong in the catalog entry (`fim: {prefix, suffix, middle}`), not in Code, so a different
-model family needs no Code update. `find_chat_model` already skips nothing but music, image and video, so it must be taught to
-skip `completion` too, or Ask would pick the small base model.
+model family needs no Code update. `find_chat_model` takes the first `chat` or `coding` model, but falls back to any kind except music, image and
+video, so it must also skip `completion`, or Ask would use the small base model when it is the only one installed.
 The service holds one model at a time and swaps on request. With a chat model and a completion model both in use,
 every keystroke pause would unload the chat model. **Open:** either let the service keep a second, small `llama-server`
 (the 1.5B model needs about 1.5 GiB), or use the one coding model for both. The first is the recommendation; it changes
