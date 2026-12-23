@@ -225,3 +225,24 @@ Coder 1.5B and 7B, FLUX.2 Klein 4B, Z-Image Turbo, Wan 2.2 TI2V 5B, ACE-Step 1.5
 - **Code completions with a real model.** Qwen2.5 Coder 1.5B filled in well when text followed the cursor and ran on at the end of a file with no text after it, so Code now asks for fewer tokens there and keeps only the first block, and sends nothing for an empty file. Real key events (see `oculus-marble/tests/send-keys.py`) showed that Tab never accepted a suggestion in the real editor: GTK does not count a bare Tab as a valid accelerator. Fixed; tests that call the accept function directly could not see it.
 - **Closed Ask pane layout.** The Ask panel expands horizontally, and a closed `Gtk.Revealer` around it expanded too, so with AI on a closed pane took a share of the window (Terminal: 659 of 1024 px). Terminal, Lectern and Cellmere are fixed (`hexpand = false` on the revealer, the width on the panel); the Mail patches follow. A test with no model service cannot see it, because with AI off the panel is hidden.
 - **Real chats from the mirror.** Qwen3 8B (about 82 tokens a second, 5.8 GiB of video memory), Gemma 4 12B (about 49, 8.3 GiB) and Devstral Small 2 (about 14, with part of the layers offloaded to RAM, 12.8 GiB) all answered through the service on the desktop after installing from ghcr. The fit check compared a model's need with the card's total video memory, so Devstral passed on a busy desktop and then ran out of memory; the catalog now lists higher numbers and the check is being changed to use free memory.
+
+## Cloud sign-in findings
+
+Researched 2026-12-23 from each provider's published terms and developer pages (the pages are mostly undated). The service
+builds **API keys only**: a key the person pastes into AI Settings, kept in the keyring and read only by `oculus-models`.
+The provider bills the key; it does not draw on a chat subscription.
+
+| Provider | Official programme for third-party desktop apps | Subscription sign-in in third-party apps | Verdict | Built |
+|---|---|---|---|---|
+| Anthropic (Claude) | None for consumer plans; the Platform OAuth "linked billing" beta bills the customer's API organisation, not a Claude plan | Third parties may not offer Claude.ai login or route requests through Free/Pro/Max credentials; the exception is the person signing in inside the unmodified Claude Code binary | Forbidden | API key |
+| Google (Gemini, Antigravity) | Gemini API OAuth is for the developer's own Cloud project (documented for testing), not tied to a Google AI Pro login; no programme found for using Antigravity entitlements | Antigravity's terms forbid using its OAuth tokens or entitlements in third-party tools outside the official runtime; driving the unmodified official harness (ACP, headless CLI) is allowed | Forbidden for token sign-in | API key |
+| OpenAI | "Sign in with ChatGPT": open-source apps register as a dynamic agent client (authorization code + PKCE, loopback redirect, no secret) | Allowed through that flow for eligible Plus/Pro users, with plan-usage scopes the person approves; closed-source apps likely need approval | Allowed for open-source apps (governing legal terms not read) | API key; sign-in is a candidate follow-up |
+| xAI (Grok) | No public registration programme for third-party apps found; named partners (OpenCode, Kilo Code) are promoted | No terms found that allow or forbid other apps | Unclear | API key |
+
+Not built, and why: Anthropic and Google forbid it; xAI is unclear; OpenAI's flow needs registration and a read of the
+governing terms first. Where a provider's terms are unclear the rule stands: API keys only. Notes and sources:
+`side-session-notes/cloud-signin-research.md`.
+
+Driving the official CLIs as a child process (Claude Code's headless mode, Antigravity's `agy`) with the person signed in
+inside the tool is a separate question from sign-in in our own flow; it is not built (see the CLI research notes: Claude
+Code works with caveats, `agy` is a poor fit for plain chat).
