@@ -17,8 +17,8 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
 
 ## Decision
 - **Oculus Web is a rolling fork.** New repository `oculus-desktop/oculus-web`, tracking upstream Epiphany main the way
-  `oculus-code` tracks its base. A daily job rebases, builds and opens an issue when a rebase fails or a patch stops
-  applying. Changes are not sent upstream. The elementary browser patches (`flatpak-remote/apps/apps.yml`) are carried in
+  `oculus-code` tracks its base. A daily job merges upstream into the fork, builds and opens an issue when the merge
+  conflicts or the build breaks. Changes are not sent upstream. The elementary browser patches (`flatpak-remote/apps/apps.yml`) are carried in
   the fork.
 - **Toolkit: Granite 9, with libadwaita only where Granite has nothing that fits.** Granite's own components come
   first wherever they fit an elementary app better. Granite 9 has, among others, `Granite.MessageDialog` and
@@ -39,8 +39,8 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   3. The application layer in `src/` (windows, header bar, dialogs, preferences, history, downloads), file by file.
   4. `embed/` and `lib/` (web view wrapper, history, bookmarks, settings), then the web extension. `lib/sync` (Firefox
      Sync, 11,000 lines) and the WebExtensions implementation come last, and only if they are worth it.
-- **Keeping the rebase possible while porting.** A file that has been ported no longer takes upstream's C changes by
-  rebase. The follow job therefore also lists upstream commits that touch a file we have ported, and the maintainer ports
+- **Keeping the merge possible while porting.** A file that has been ported no longer takes upstream's C changes by
+  merge. The follow job therefore also lists upstream commits that touch a file we have ported, and the maintainer ports
   them by hand. Porting is done leaf files first, and a file is ported when we change it anyway, so the number of
   hand-ported upstream changes stays small. This cost is the reason for stages and for the review after stage 2: stages 3
   and 4 are 100,000 lines and have to be judged against the burden of hand-porting every upstream change to those files.
