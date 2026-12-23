@@ -18,7 +18,7 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
 
 ## Decision
 - **New services and applications are written in Vala.** That covers `oculus-models`, Drift, Atelier, Cabinet, Marble
-  and the Settings > AI page, as for our other services and apps. Code that has to be C or C++ (llama.cpp, OpenVINO GenAI,
+  and the AI Settings page, as for our other services and apps. Code that has to be C or C++ (llama.cpp, OpenVINO GenAI,
   the image and music runners) stays behind a small Vala-facing interface, such as a VAPI or a helper process the service
   starts. Existing C and Rust pieces (the Craft engine crates) stay as they are; the Epiphany fork is moved to Vala in stages
   ([ADR 0040](0040-oculus-web.md)).
@@ -32,11 +32,11 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   weights as layers (split, because ghcr limits layer size) and a manifest with memory need, supported devices, licence
   and source URL. The service pulls them with the same tools as containers (skopeo or podman). A daily job follows the
   upstream model repositories, converts when needed (OpenVINO IR, GGUF quantizations), publishes a new tag and opens an
-  issue if conversion fails. The service offers updates in Settings > AI and never replaces a model silently. A model
+  issue if conversion fails. The service offers updates in AI Settings and never replaces a model silently. A model
   whose licence forbids redistribution is downloaded from its source and the manifest says so.
 - **Fit check before download.** The catalog says which models fit this PC, counting system RAM for offloading as well as
   GPU memory, and offers a smaller model instead of failing. The catalog is data, so it changes without an image update.
-- **Agent controls.** Settings > AI > Agents sets the default agent. Super+A opens it in Terminal. Terminal and Code get an
+- **Agent controls.** AI Settings > Agents sets the default agent. Super+A opens it in Terminal. Terminal and Code get an
   agent profile whose environment points at the local endpoint. Before an agent runs in auto-approve mode, take a Strata
   snapshot of the home folder and offer to undo the session afterward. A panel tray lists running agents with a stop
   button, and the activity history records them. Risky actions go through Contractor and polkit, never silently. Agents
@@ -53,17 +53,17 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
 - **Marble** is a new shared UI library on top of Granite for Oculus-specific widgets (the Ask panel, the model prompts and
   the status and agent-tray widgets), with `oculus-marble6` (GTK3, for Mail and Files), `oculus-marble7` and
   `oculus-marble9`, plus a toolkit-free `oculus-marble-core` that holds the socket client.
-- **Nothing goes to a cloud model** unless the user signs in to one in Settings > AI. Cloud agents (Claude Code, Codex)
+- **Nothing goes to a cloud model** unless the user signs in to one in AI Settings. Cloud agents (Claude Code, Codex)
   use their own sign-in and are not part of the catalog.
 - **Cloud providers are optional and off by default.** Paid remote models (Claude, OpenAI, Gemini) can be added in
-  Settings > AI with a per-provider switch. Sign-in goes through the provider's own flow and the token is kept in the
+  AI Settings with a per-provider switch. Sign-in goes through the provider's own flow and the token is kept in the
   keyring (oo7), never in a file. `oculus-models` forwards requests to a provider only for a model the user named, with
   the provider's name shown in the Ask panel next to where it runs. Agents that bring their own login (Claude Code, Codex,
   Antigravity's agent) keep using it; the Antigravity IDE's commands run on the host (ADR 0012). Encrypted mail and
   private browser windows never go to a cloud provider, and on a child account a provider is off until a parent turns it
   on. Not built: no provider layer exists yet, and each provider's terms for tokens used this way must be checked first.
 - **One switch, per user.** `com.oculusdesktop.ai` `enabled` (GSettings, default on) turns every AI feature on or off for an
-  account, in Settings > AI. When off, nothing AI-related is visible: apps leave out their Ask panes, buttons, menu items and
+  account, in AI Settings. When off, nothing AI-related is visible: apps leave out their Ask panes, buttons, menu items and
   shortcuts (Marble's `AiGate`), the creative apps (Drift, Atelier, Cabinet) quit at start without a window, the panel
   indicators and the agent shortcut disappear, `oculus-agent` refuses to run, and launchers hide entries marked
   `X-Oculus-RequiresAI=true`. The model service refuses every request except `/oculus/v1/status` and refuses installs.
