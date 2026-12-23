@@ -62,6 +62,13 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   Antigravity's agent) keep using it; the Antigravity IDE's commands run on the host (ADR 0012). Encrypted mail and
   private browser windows never go to a cloud provider, and on a child account a provider is off until a parent turns it
   on. Not built: no provider layer exists yet, and each provider's terms for tokens used this way must be checked first.
+- **One switch, per user.** `com.oculusdesktop.ai` `enabled` (GSettings, default on) turns every AI feature on or off for an
+  account, in Settings > AI. When off, nothing AI-related is visible: apps leave out their Ask panes, buttons, menu items and
+  shortcuts (Marble's `AiGate`), the creative apps (Drift, Atelier, Cabinet) quit at start without a window, the panel
+  indicators and the agent shortcut disappear, `oculus-agent` refuses to run, and launchers hide entries marked
+  `X-Oculus-RequiresAI=true`. The model service refuses every request except `/oculus/v1/status` and refuses installs.
+  Native apps read the key; Flatpaks ask the service over their socket (`--talk-name=com.oculusdesktop.Models1` lets them
+  start it). Family turns it off for a child account until a parent allows it.
 - **Family.** Every AI feature is off by default on child accounts. A parent enables each one through the Family
   approval flow, and malcontent restrictions apply to the creative apps and the agent launcher. Model downloads on a
   child account need approval.
