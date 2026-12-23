@@ -1,4 +1,4 @@
-# ADR 0039: Local AI and agents
+# ADR 0041: Local AI and agents
 
 ## Status
 Proposed.

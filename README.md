@@ -21,7 +21,8 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0031](adr/0031-flatpak-app-services.md) | Services that a Flatpak ships |
 | [ADR 0032](adr/0032-strata.md) | Strata, snapshots of the home folder |
 | [ADR 0037](adr/0037-dictation-myna.md) | Dictation with Myna: engine choice, packages, interface |
-| [ADR 0039](adr/0039-local-ai-and-agents.md) | Local AI and agents: model service, model mirror, agent controls, creative apps, Marble |
+| [ADR 0040](adr/0040-oculus-web.md) | Oculus Web, our fork of Epiphany on Granite 9, and the move from GNOME Web |
+| [ADR 0041](adr/0041-local-ai-and-agents.md) | Local AI and agents: model service, model mirror, agent controls, creative apps, Marble |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR

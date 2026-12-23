@@ -5,7 +5,7 @@ Proposed.
 
 ## Context
 Epiphany is the only browser in the image (ADR 0003, delivered as a Flatpak by ADR 0005), built today from upstream
-unchanged except for elementary's patches. We want it to look like our other apps, to carry the AI features of ADR 0039
+unchanged except for elementary's patches. We want it to look like our other apps, to carry the AI features of ADR 0041
 (page summaries and questions through the local model service) and to be ours to change. Upstream Epiphany is C, about
 117,000 lines (checked on its main branch): `src/` 30,000, `embed/` 17,000, `lib/` 12,000 plus 11,000 of sync code, web
 extensions 5,600, tests 5,400.
@@ -30,7 +30,7 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   and animations. Those are styled by Granite's libadwaita stylesheet, so they still look like elementary. Each widget
   family is decided when its file is ported, with the choice noted in the commit. The first step is `Granite.init ()` at
   startup and the dependency in `meson.build`, which gives the elementary look to everything before any widget moves.
-- **Vala.** The fork is moved to Vala, as our other applications are (ADR 0039). New code is Vala from the first day.
+- **Vala.** The fork is moved to Vala, as our other applications are (ADR 0041). New code is Vala from the first day.
   Existing C is ported in stages, each of which builds and runs:
   1. The fork, the rename (`com.oculusdesktop.web`, with the data migration) and Granite styling, all in the existing C.
      This is a complete, releasable browser.
@@ -44,7 +44,7 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   them by hand. Porting is done leaf files first, and a file is ported when we change it anyway, so the number of
   hand-ported upstream changes stays small. This cost is the reason for stages and for the review after stage 2: stages 3
   and 4 are 100,000 lines and have to be judged against the burden of hand-porting every upstream change to those files.
-- **App ID `com.oculusdesktop.web`, with a data migration from `org.gnome.Epiphany`** as set out in the plan for ADR 0039:
+- **App ID `com.oculusdesktop.web`, with a data migration from `org.gnome.Epiphany`** as set out in the plan for ADR 0041:
   profiles, history, bookmarks, passwords, cookies, extensions, settings, installed web apps, the default-browser setting
   and the dock pin. The data is copied, never moved, so the old app keeps working. `superseded.yml` moves Flatpak users
   and their saved data, and the first-run copy imports what is keyed by app ID (dconf settings).
