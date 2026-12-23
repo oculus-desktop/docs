@@ -176,3 +176,43 @@ steals Tab.
 a `Completions` service object with the filters, debounce and gate, tested without widgets; (4) first-line ghost text
 in `SourceView`, Tab to accept. Not in the slice: a second resident model, multi-line text, other files as context,
 telemetry, per-language tuning.
+
+## Status of the build (2026-12-23)
+What exists and what was found when it ran against real models.
+
+**Two models in memory.** The service now tracks each model it runs (own server, socket `llama-<id>.sock` and idle timer).
+A second model starts beside the first when it still runs where it would alone with what the first leaves free (RAM, and
+VRAM for GPU placements), up to two (`OCULUS_MODELS_MAX_RESIDENT`). A chat model and the completion model therefore no
+longer unload each other; otherwise models swap as before. `GetLoaded` names the model used last. This settles the open
+question in the completions design above in favour of the recommended option.
+
+**The NPU.** Models laid out for OpenVINO (an artifact with `openvino_model.xml` and the tokenizer files) are run by
+`oculus-models-openvino`, a Vala program over OpenVINO GenAI's C interface that answers `/health` and chat completions
+like `llama-server`. The C calls it uses are declared in a small header in the repo, so building needs only the runtime
+library. Plain `/v1/completions` are not served (the C interface only takes a chat history); completion models run on
+llama.cpp. Measured on an Intel AI Boost NPU with Qwen3 INT4 NPU builds: the NPU prefills in fixed 1024-token chunks, so
+the first token takes a fixed time for any prompt up to 1024 tokens, then generation is steady.
+
+| Model | First token | Tokens a second | RAM (no VRAM) |
+|---|---|---|---|
+| Qwen3 8B | about 10 s | about 6 | |
+| Qwen3 4B | about 6 s | about 11 | about 4 GiB |
+| Qwen3 1.7B | about 2.5 s | about 17 | |
+
+The 4B is the NPU model (`qwen3-4b-npu`); it is for short background jobs, not conversation. The 1.7B fails a plain
+prompt-injection check and the 4B is weaker than the 8B on it, so no NPU model may act on what it reads. The mirrored
+files are FluidInference's Apache-2.0 NPU build, pinned by checksum, not a conversion of ours; the toolbox's NPU driver
+cannot compile them, so NPU work runs on the host.
+
+**Pictures, video and music.** The service speaks to `sd-server` (images, image-to-image through `init_image` and
+`strength`, and video through `/oculus/v1/videos/generate`) and `ace-server`. Found with the real servers: `sd-server`
+refuses model files linked from outside its model directory, so each model's own store folder is its model directory with
+relative links into its `oci` folder; the mirrored FLUX.2 Klein 4B then made a picture in 42 s on the CPU. The mirrored
+ACE-Step files are byte-identical to the ones already run through the daemon. Z-Image and Wan 2.2 are mirrored and not yet
+run. Atelier makes pictures, pictures from a start picture, and short videos (2, 4 or 6 seconds).
+
+**The mirror.** Each model is an OCI artifact on `ghcr.io/oculus-desktop/models/<id>` (weights as layers named by file
+and, for a multi-file model, by slot), signed with a sigstore key and licence-gated every day. Two runs that queue behind
+each other used to plan from the commit that started them, which lacked the first run's "Published" records, so the second
+published the same models again and failed; the plan job now checks out the newest main. Mirrored and signed: Qwen2.5
+Coder 1.5B and 7B, FLUX.2 Klein 4B, Z-Image Turbo, Wan 2.2 TI2V 5B, ACE-Step 1.5 Turbo and Qwen3 4B (NPU).
