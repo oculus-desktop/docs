@@ -20,7 +20,8 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
 - **New services and applications are written in Vala.** That covers `oculus-models`, Drift, Atelier, Cabinet, Marble
   and the Settings > AI page, as for our other services and apps. Code that has to be C or C++ (llama.cpp, OpenVINO GenAI,
   the image and music runners) stays behind a small Vala-facing interface, such as a VAPI or a helper process the service
-  starts. Existing C and Rust pieces (the Craft engine crates, the Epiphany fork) stay as they are.
+  starts. Existing C and Rust pieces (the Craft engine crates) stay as they are; the Epiphany fork is moved to Vala in stages
+  ([ADR 0040](0040-oculus-web.md)).
 - **One shared model service, `oculus-models`**, a per-user daemon on `$XDG_RUNTIME_DIR/oculus-models`. It speaks an
   OpenAI-compatible API, and an Ollama-compatible one for existing tools. It is an RPM in the image. It reuses Myna's
   engine choice and its sysfs power check, and unloads an idle model after 30 seconds. Backends come from our own
