@@ -27,6 +27,12 @@ paired computer ([ADR 0043](0043-paired-computers.md)) or a cloud provider ([ADR
   service and again from the finished report. Only log lines about the component are collected without an AI choosing
   them, never other programs' warnings. Coding agents read unscrubbed files and send what they read to their provider;
   Feedback asks first and says so. Cloud and paired models ask through the usual consent sheet.
+- **Source code.** For a component Oculus builds, Feedback fetches its public repository from GitHub (the installed release's
+  tag, else the newest code) and finds the program's functions from the crash stack in it. The engine can search and read
+  it. A file and line it names go in the report only when Feedback finds them there, with the line quoted and linked at the
+  commit that was read; the reason given beside them is the engine's and may be wrong.
+- **What the report says.** Steps to reproduce come only from what the person said and answered. The report names the
+  model or coding agent that investigated and where it ran, without a paired computer's name.
 
 ## Consequences
 - Scrubbing is pattern matching and can miss things; the review page is the real safeguard, and the tracker is public.
