@@ -84,6 +84,34 @@ Names and sizes come from secondary sources and must be checked against each mod
 - Video: Wan 2.2 TI2V-5B (reported Apache 2.0, fits 8 GB with offloading, slow on the laptop). Not HunyuanVideo 1.5
   (restrictive licence) or the 25 GiB MiniMax H3.
 
+### Models for investigating bug reports (2026-12-24)
+Feedback investigates a report with the model itself when no coding agent is there. The catalog gives each model that
+passed a `debug_rank` (higher is better), reported only on a PC whose graphics memory reaches the model's tier. All run
+at a 32k context.
+
+The test was eight real cases from one PC (crash backtraces and journal errors with a known cause, one of which cannot be
+determined from the logs), each three times (once for Qwen3.8, too slow on this card for more), with tools to read the journal and crashes and to ask the user. A report
+scores 1 for the right cause, 0.5 for part of it. A tier's model has to find causes at least as often as the tier below.
+It was graded by hand by one reader, not blind, so differences of a point or two mean nothing.
+
+| Graphics memory | Model | Download | Score of 24 | On an RTX 5060 Ti 16 GB |
+|---|---|---|---|---|
+| 8 GB | Qwen3.5-9B Q4_K_M | 5.7 GB | 19.5 | about 6 GB of graphics memory |
+| 12 GB | Gemma 4 12B QAT | 7.0 GB | 19.5 | about 9 GB |
+| 16 GB, 48 GB of memory or more | Qwen4-35B-A3B Q4_K_M | 33 GB | 22 | partly in memory (about 20 GB), 46 tokens a second |
+| 24 GB | Qwen3.8-27B Q4_K_XL | 17.7 GB | 7.5 of 8, one pass | partly in memory, 5 tokens a second: not offered below 24 GB |
+
+A 16 GB PC without that much memory gets Gemma. Qwen3.8's tier is from its size: no 24 GB card was tried.
+
+Not taken:
+- **gpt-oss-20b** scored 13.5. It also fails with a llama.cpp parse error unless its reasoning is sent back with its tool
+  calls (10 of 24 runs failed without that; Marble 1.4 drops it).
+- **Muse Glimmer 1.5 30B** was stopped after one case: about 5 tokens a second on 16 GB, and its usage policy bars people
+  under 18, which a shared family PC cannot promise.
+
+Two things any client of these models must do: send `reasoning_content` back with the tool calls it came with, and offer
+no tools in the last round, so the answer is a report (Gemma ran out of rounds in 6 of 24 runs otherwise).
+
 ## Consequences
 - The image gains the service, its backends and their runtimes. Models and creative apps add nothing to it.
 - Maintaining a model mirror means conversion jobs, signing, storage on ghcr and a licence check per model.
