@@ -58,3 +58,18 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
 - A full Vala port is large and conflicts with following upstream. The staging above lets us stop after any stage with a
   working browser, and stage 3 is decided after stage 2 is in use.
 - Marble 9 and the Platform runtime must be rebuilt with Marble before the fork can build against it.
+
+## Amendment, 2026-12-24: the port is finished, and the fork no longer merges upstream
+The whole application was ported to Vala in one effort instead of stopping after stage 2. This replaces the merge
+policy above:
+
+- **No upstream merges.** The daily merge job is not used. `scripts/upstream-review.sh` in `oculus-web` lists the
+  GNOME Web commits since the last reviewed one; the maintainer ports what matters, security fixes first. WebKit
+  security fixes still arrive with the Platform runtime. The port started from upstream commit `09e0d0267`.
+- **Firefox Sync and WebExtensions are removed**, not ported. Saved passwords, which lived in the sync code, stay.
+- The program, its data folders, settings schemas and D-Bus names are all `oculus-web` / `com.oculusdesktop.web`, and
+  the version follows the Platform (27.0).
+- `third-party/` (gvdb, highlight.js, Readability) stays as vendored.
+
+- Message dialogs, two plain dialogs, the empty states and the short confirmation toasts are Granite. Dialogs that hold
+  navigation or large content, window toasts with Undo, tabs, navigation, split views and preferences stay libadwaita.
