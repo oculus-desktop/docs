@@ -20,8 +20,9 @@ paired computer ([ADR 0043](0043-paired-computers.md)) or a cloud provider ([ADR
   on this PC even when the model runs elsewhere.
 - **Coding agents** run headless and read-only. Each turn ends in a fixed JSON shape, a question or the report, and an
   answer resumes the session. Claude Code gets no user settings or MCP servers, a deny list for keys and keyrings, and
-  a `PreToolUse` hook (`oculus-feedback --check-command`) that allows single read-only commands only. Codex runs in its
-  read-only sandbox.
+  a `PreToolUse` hook (`oculus-feedback --check-command`) that allows single read-only commands only. Codex runs without
+  the person's config, under a permission profile with no writes, no network and the same keys and sign-ins denied by
+  their real paths (its plain read-only sandbox lets every file be read).
 - **Privacy.** Names, host name, home paths, addresses, IDs, keys and tokens are removed from what reaches a model
   service and again from the finished report. Only log lines about the component are collected without an AI choosing
   them, never other programs' warnings. Coding agents read unscrubbed files and send what they read to their provider;
