@@ -23,3 +23,11 @@ Oculus had no Timeshift equivalent. Homes on encrypted disks are btrfs subvolume
 - Only subvolume homes. Nested subvolumes are not captured.
 - Rollback also takes back app settings, the keyring and SSH keys.
 - Uninstalling removes automatic snapshots and keeps manual ones.
+
+## Amendment: an API for the agent launcher
+`oculus-agent` takes a snapshot before an agent runs without asking (ADR 0041), but it runs on the host, and since
+ADR 0031's caller check the `manager` service admits only Strata's own app. The app therefore answers
+`com.oculusdesktop.strata.Snapshots` on its own bus name (`CreateSnapshot`, `ListDirectory`, `Restore`) and passes each
+call to `manager`; D-Bus starts it without a window. Nothing that deletes or rolls back is offered. No host rule changes.
+Any unsandboxed program of the person's can make these calls; it could already pass as the app (ADR 0031), and restore
+never overwrites. A sandboxed app can only by declaring the name.
