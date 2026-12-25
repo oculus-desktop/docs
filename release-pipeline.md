@@ -16,18 +16,32 @@ oculus-initial-setup ─┤ upstream-fork-updated
  website ── writes downloads.json, the /download page reads it
 ```
 
+## Tests gate every release
+
+Each repo's `.github/workflows/test.yml` is the same stub calling `oculus-desktop/.github`'s `vala-test.yml`, which runs
+`meson test` and requires 10% line coverage of the repo's Vala. Only when that passes on `main` does its `release` job
+act on the repo's `.github/release` file:
+
+* `rpm`: it tags the commit `27.0-<N+1>` and sends `upstream-fork-updated` to `packages`, whose
+  `scripts/follow-fork-tag.sh` moves every spec to its fork's newest green tag. `granite*` and `pantheon-wayland` ship
+  from release branches and are bumped by hand.
+* `flatpak <app id>`: it sends `app-updated` to `flatpak-remote`.
+
+Whatever follows a `main` by itself (`flatpak-remote` for our apps) takes the newest commit whose tests passed, never
+a red one.
+
 ## Events
 
 | Event | Sender → receiver | `client_payload` | Receiving workflow |
 |---|---|---|---|
-| `upstream-fork-updated` | `oculus-installer`, `oculus-initial-setup` → `packages` | `repo` (fork name) | `build-rpms.yml` |
-| `app-updated` | `oculus-code` (after CI), `oculus-machines`, `oculus-quill`, `oculus-cellmere`, `oculus-lectern`, `oculus-lighting` → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
+| `upstream-fork-updated` | every RPM repo, after its tests → `packages` | `repo` (fork name) | `build-rpms.yml` |
+| `app-updated` | every Flatpak app repo, after its tests → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
 | `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
 | `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
 | `installer-release` | `installer` → `website` | `version`, `image`, `image_digest`, `base_url`, `files[]` (`name`, `url`, `sha256`) | `update-downloads.yml` |
 
 Our own Flatpak apps (`apps.yml` entries hosted in `oculus-desktop`) are tracked at `ref: main`, so a merge to main rebuilds that app
-in the Flatpak remote without a release; third-party and elementary apps are picked up by the remote's daily run.
+in the Flatpak remote without a release, from the newest commit that passed its tests; third-party and elementary apps are picked up by the remote's daily run.
 Senders only dispatch on pushes to `main` (forks) or after a successful build/sign/push, never from pull requests.
 `os-image` also rebuilds nightly, and every receiving workflow has `workflow_dispatch` for manual runs.
 Every os-image build first resolves the NVIDIA driver and kernel of the newest Universal Blue NVIDIA akmods image
