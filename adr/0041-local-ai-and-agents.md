@@ -41,6 +41,10 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   snapshot of the home folder and offer to undo the session afterward. A panel tray lists running agents with a stop
   button, and the activity history records them. Risky actions go through Contractor and polkit, never silently. Agents
   run on the host (ADR 0009).
+- **Usage limits in the panel.** The panel indicator shows each installed agent's subscription limits and chooses the
+  default agent. To read them, `oculus-agent --usage` sends each agent's own stored sign-in to that agent's vendor only,
+  or runs the agent's own command. It never writes or renews a sign-in, and follows no redirects. These interfaces are
+  mostly undocumented (the methods follow Omarchy's), so one that changes only leaves that agent without figures.
 - **Creative apps are Flatpaks** from our remote, not part of the image: **Drift** (endless music by genre), **Atelier**
   (images, then music, then short video) and **Cabinet** (web games an agent builds in a project folder, shown in a
   sandbox with no network). They never use the GPU themselves; each gets only `--filesystem=xdg-run/oculus-models` and its
