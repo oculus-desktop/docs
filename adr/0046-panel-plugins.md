@@ -20,6 +20,9 @@ A new component, `oculus-panel-omarchy`.
 - **Sandboxed by default:** bubblewrap, a Wayland security context, a filtered D-Bus, no network and no home folder. Host actions
   (notify, open a link, a terminal) go through a broker. Permissions are proposed by a scan and allowed by the user; full access is
   an explicit per-plugin choice.
+- **Reading the clipboard is a permission, enforced by mutter** (`oculus-mutter` patch `0011`): a plugin can take focus, so without
+  this it could read whatever was last copied. A plugin's security context is offered the clipboard and the middle-click selection only
+  when its grant says so. Copying needs nothing. Without the permission, pasting into a plugin's own fields does not work either.
 - **Compatibility is supplied around the plugin, not by changing it:** Omarchy's QML kit, stand-ins for its commands, and a subset of
   Hyprland's IPC answered from gala and mutter.
 - **The marketplace is Omarchy's.** `omarchy plugin ...` does all installing; Software and System Settings run it. A marketplace
