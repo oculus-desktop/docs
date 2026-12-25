@@ -23,6 +23,10 @@ A new component, `oculus-panel-omarchy`.
 - **Reading the clipboard is a permission, enforced by mutter** (`oculus-mutter` patch `0011`): a plugin can take focus, so without
   this it could read whatever was last copied. A plugin's security context is offered the clipboard and the middle-click selection only
   when its grant says so. Copying needs nothing. Without the permission, pasting into a plugin's own fields does not work either.
+- **Changing the computer's settings and seeing the user's apps are permissions:** `controls` (brightness, night light, power
+  mode and Bluetooth, done outside the sandbox with Oculus's own services) and `apps` (Flatpak and the user's own apps; the
+  system image's are visible to every plugin). A plugin can open a file it can see in the text editor, and update or remove
+  itself, never another plugin.
 - **Compatibility is supplied around the plugin, not by changing it:** Omarchy's QML kit, stand-ins for its commands, and a subset of
   Hyprland's IPC answered from gala and mutter.
 - **The marketplace is Omarchy's.** `omarchy plugin ...` does all installing; Software and System Settings run it. A marketplace
