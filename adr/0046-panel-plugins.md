@@ -27,6 +27,10 @@ A new component, `oculus-panel-omarchy`.
   mode and Bluetooth, done outside the sandbox with Oculus's own services) and `apps` (Flatpak and the user's own apps; the
   system image's are visible to every plugin). A plugin can open a file it can see in the text editor, and update or remove
   itself, never another plugin.
+- **Seeing windows' contents is its own permission, `previews`.** Our mutter offers no window-list or screen-capture protocol,
+  and none is added: the lists come from the Hyprland stand-in, and a still picture of one window is drawn by gala, which answers
+  the plugin manager only. The screen as a whole cannot be captured, and no plugin can send keystrokes or clicks, so the
+  on-screen keyboards some plugins carry do not type.
 - **Compatibility is supplied around the plugin, not by changing it:** Omarchy's QML kit, stand-ins for its commands, and a subset of
   Hyprland's IPC answered from gala and mutter.
 - **The marketplace is Omarchy's.** `omarchy plugin ...` does all installing; Software and System Settings run it. A marketplace
