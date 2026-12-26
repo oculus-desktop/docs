@@ -1,4 +1,4 @@
-# ADR 0046: Panel plugins: Omarchy bar plugins, unmodified and sandboxed
+# ADR 0047: Panel plugins: Omarchy bar plugins, unmodified and sandboxed
 
 ## Status
 Proposed. Built on branches, not released.
