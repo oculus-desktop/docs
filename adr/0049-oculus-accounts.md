@@ -1,7 +1,7 @@
 # ADR 0049: Oculus Desktop accounts in Online Accounts, with a token of its own for every app
 
 ## Status
-Proposed. Not yet tried against the real authorization server.
+Accepted. Tried against the real authorization server in a VM on 2026-12-26.
 
 ## Context
 People should sign in to their Oculus Desktop account once. Apps then ask GNOME Online Accounts' D-Bus API for a token.
@@ -28,5 +28,6 @@ Online Accounts hands every caller the same stored token, so any app that may ta
 - Host programs are trusted because the image ships them.
 - The per-app rule does not hold against an app that can read the login keyring, where the refresh token and device key are.
 - A Flatpak allowed to talk to Online Accounts can still ask for other providers' tokens, as before.
-- To check against the real server: whether an exchanged token is bound to Online Accounts' DPoP key. If it is, apps cannot
-  use it, and the server has to issue app tokens another way.
+- An exchanged token is a plain bearer token (no `cnf`), so the app can use it. Its `aud` and `client_id` are the app's
+  client, and `act` names Online Accounts.
+- The client needs the `offline_access` scope; without it sign-in fails with `invalid_scope`.
