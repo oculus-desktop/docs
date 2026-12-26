@@ -136,3 +136,19 @@ Privacy and the parent's window:
 - `When=install`: the host runs the action as root each time a version is put in place; an app with only install and uninstall actions needs no service.
 - With `Sysext=` the host also labels the image's files by their paths, restarts the sockets named for the extension after merging, and stops them before it is removed.
 - `OnLaunch=yes` on an action of an `Auth=yes` policy: the settings daemon, and only it, runs it for the person starting a game launcher (`RunLaunchAction`).
+
+## Amendment (2026-12-26): identifying callers and confirming the user
+An app that answers other apps (a password manager) has to know which one is asking, and to know it is the person at the computer. A sandbox lets it do
+neither. Two features, declared in `[Manifest]` (`IdentifyCallers=yes`, `VerifyUser=yes`), with or without services. Nothing of any particular app is in
+the image.
+- Both are personal grants: each person allows them as part of approving the app (a supervised account needs a parent), is shown them in Software and in
+  a parent's request, and can take them back without a password (Software, Security & Privacy). A parent or administrator can turn one off for an account
+  in Parental Controls, and the person cannot turn it back on.
+- The app talks to `com.oculusdesktop.AppFeatures` itself (signing allows `talk`, only with one of the two declared): a name of the same daemon
+  with `IdentifyCaller` and `VerifyUser` and nothing else. Flatpak keeps giving no sandbox `com.oculusdesktop.AppServices`, so no patch changes.
+- `IdentifyCaller` takes a pidfd and names an installed app of the system installation by its sandbox, or a program of the read-only image by its path,
+  never a shell or an interpreter. Anything else is nobody.
+- `VerifyUser` checks one generic action, `com.oculusdesktop.appservices.verify-user` (`auth_self`, never kept), with a message naming the app.
+- `oculus-app-access provides` lists `feature identify-callers` and `feature verify-user`, so signing and the pre-upgrade check hold apps against releases.
+
+The limit above applies: a program the person runs outside a sandbox can start an installed app with arguments of its own, and so act as that app.
