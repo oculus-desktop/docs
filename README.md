@@ -25,6 +25,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0041](adr/0041-local-ai-and-agents.md) | Local AI and agents: model service, model mirror, agent controls, creative apps, Marble |
 | [ADR 0044](adr/0044-feedback-ai-investigation.md) | AI investigation in Feedback: engines, read-only agents, scrubbing, filing with gh |
 | [ADR 0047](adr/0047-oculus-mail.md) | Oculus Mail: our fork of elementary Mail on GTK 4, saved mail first |
+| [ADR 0048](adr/0048-passkeys.md) | Passkeys: the Credential portal, our service behind it, TPM keys, security keys and phones |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
