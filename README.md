@@ -24,6 +24,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0040](adr/0040-oculus-web.md) | Oculus Web, our fork of Epiphany on Granite 9, and the move from GNOME Web |
 | [ADR 0041](adr/0041-local-ai-and-agents.md) | Local AI and agents: model service, model mirror, agent controls, creative apps, Marble |
 | [ADR 0044](adr/0044-feedback-ai-investigation.md) | AI investigation in Feedback: engines, read-only agents, scrubbing, filing with gh |
+| [ADR 0047](adr/0047-oculus-mail.md) | Oculus Mail: our fork of elementary Mail on GTK 4, saved mail first |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
