@@ -1,7 +1,7 @@
-# ADR 0047: Panel plugins: Omarchy bar plugins, unmodified and sandboxed
+# ADR 0050: Panel plugins: Omarchy bar plugins, unmodified and sandboxed
 
 ## Status
-Proposed. Built on branches, not released.
+Accepted (2026-12-26). Released; not yet tried on a real desktop.
 
 ## Context
 Omarchy has a large catalogue of bar plugins: QML loaded by its one Quickshell process, importing Omarchy's own `qs.Ui` and
