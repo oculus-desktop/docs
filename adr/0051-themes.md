@@ -1,7 +1,8 @@
-# ADR 0051: Desktop themes, Watson and Stained Glass
+# ADR 0051: Desktop themes, Watson, Stained Glass and Tokyo
 
 ## Status
-Accepted. Released 2026-12-26.
+Accepted. Watson and Stained Glass released 2026-12-26. Tokyo, the wallpapers and the new title bars are built and not
+yet released.
 
 ## Context
 The Charter says people can shape the desktop where it can be done safely, and there was one look with no way to choose
@@ -9,13 +10,28 @@ another. Three things draw the desktop, each styled its own way: the system GTK 
 Granite 9 (which ignores the system theme), and the Qt kit that hosts Omarchy panel plugins.
 
 ## Decision
-**Two themes.** **Watson**, the look as it was, named after elementary OS, which it comes from; the default.
+**The themes.** **Watson**, the look as it was, named after elementary OS, which it comes from; the default.
 **Stained Glass**, Watson with translucent, blurred headers, sidebars, menus, dock, notifications and plugin panels,
 slightly stained with the accent colour. Content stays opaque.
 
-**One setting.** `theme` (`watson` or `stained-glass`) in `io.elementary.settings-daemon.interface`. Sandboxed apps read
+**Tokyo** is a third theme: Tokyo Night in the dark style and a day version of it in the light style. Its surfaces are
+solid, its windows, buttons and fields square, the focused window has a 2px accent border, and the eleven accents are
+retuned to its palette. It is not Watson with a layer over it: it brings its own surface colours.
+
+**One setting.** `theme` (`watson`, `stained-glass` or `tokyo`) in `io.elementary.settings-daemon.interface`. Sandboxed apps read
 it through the settings portal. It is chosen in Settings and in the welcome setup, with a switch above the style previews,
-and the choice is hidden when the daemon has no such key.
+and the choice is hidden when the daemon has no such key. Tokyo is offered only when the key accepts it.
+
+**A theme brings its wallpaper.** Each theme has a day and a night picture, shown by the light and dark styles. Choosing
+a theme sets them, replacing whatever was there; nothing is saved to restore. Signing in is not a choice, so a picture
+chosen afterwards stays. Watson is the British countryside and its pair is the system default, Stained Glass is an
+Appalachian forest, and Tokyo is a drawn city. All six carry the official horizontal wordmark at the bottom right. The
+four photographs are CC BY 2.0 or public domain, credited in `oculus-wallpapers`, where `tools/compose.py` makes the
+files from the sources.
+
+**Tokyo's shape reaches the shell through CSS variables.** The stylesheet sets `--window-radius`, `--control-radius`,
+`--dock-background`, `--dock-opacity` and `--bubble-background`; the dock, panel and notifications read them with their
+former values as fallback, so an older stylesheet changes nothing.
 
 **Three ways in.**
 
@@ -57,9 +73,18 @@ whose place the app chooses. An app can still work out roughly how bright that s
 notifications and the dock. Stained Glass also puts them on headers and sidebars, because the person chose it, and keeps
 the rule's condition that high contrast is opaque.
 
-**Not themed:** GTK 3 and libadwaita apps, the login screen, the panel strip and XWayland title bars.
+**Terminal and Code follow the theme.** Tokyo has its own colours in both, and Watson and Stained Glass share a set.
+Colours a person chose stay.
+
+**Gala draws each theme's title bar** for windows that do not draw their own (Qt, SDL, libdecor), from the values the
+stylesheets use.
+
+**Not themed:** GTK 3 and libadwaita apps, the login screen and XWayland title bars, which `mutter-x11-frames` draws. The
+top panel is solid under Tokyo and as before under the other two.
 
 ## Consequences
+- Choosing a theme loses the wallpaper a person had set; they can set it again.
+- Tokyo has no GTK 3 files of its own: GTK 3 apps look as under Watson.
 - **Apps on other runtimes are unchanged.** In Fedora's runtime, Watson's theme names and the `-glass` ones both fall
   back to Adwaita. No theme extensions are published for either.
 - **Release order.** The stylesheet, Granite 9 and the runtimes first, then the settings daemon, and the picker last: until
@@ -75,10 +100,11 @@ the rule's condition that high contrast is opaque.
   plugins, real hardware and Game Mode.
 
 ## Adding a theme
-1. Add a value to the `theme` enum in `oculus-settings-daemon`, and give its GTK theme name a suffix in
+1. Give it a day and a night wallpaper, and name them in the daemon's `ThemeWallpaper`.
+2. Add a value to the `theme` enum in `oculus-settings-daemon`, and give its GTK theme name a suffix in
    `AccentColorManager`.
-2. In `oculus-stylesheet`, build a variant per accent under that name: a partial laid over Watson, as `_glass.scss` is.
-3. In Granite 9, add a stylesheet and have `StyleManager` load it for the value.
-4. In the plugin host's `Theme.vala`, write what the kit needs, and teach the kit if it is something new.
-5. Add it to the switch in Settings and in the welcome setup, with preview styles.
-6. It must be opaque under high contrast and pass WCAG AA otherwise.
+3. In `oculus-stylesheet`, build a variant per accent under that name: a partial laid over Watson, as `_glass.scss` is.
+4. In Granite 9, add a stylesheet and have `StyleManager` load it for the value.
+5. In the plugin host's `Theme.vala`, write what the kit needs, and teach the kit if it is something new.
+6. Add it to the switch in Settings and in the welcome setup, with preview styles.
+7. It must be opaque under high contrast and pass WCAG AA otherwise.
