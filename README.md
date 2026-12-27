@@ -29,6 +29,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0049](adr/0049-oculus-accounts.md) | Oculus Desktop accounts in Online Accounts, with a token of its own for every app |
 | [ADR 0050](adr/0050-panel-plugins.md) | Panel plugins: Omarchy bar plugins, unmodified and sandboxed |
 | [ADR 0051](adr/0051-themes.md) | Desktop themes: Watson and Stained Glass, and how a theme reaches each kind of app |
+| [ADR 0052](adr/0052-ai-inbox.md) | AI Inbox in Mail: to-dos and topics from the last week, made by the model on this computer |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
