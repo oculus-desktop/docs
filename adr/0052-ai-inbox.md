@@ -15,7 +15,7 @@ mail does not fit in one prompt of even the largest installed one.
 - **Screen first.** A week can hold thousands of messages. The model sorts conversations by sender and subject, and only
   those that may matter are read, at most 150 new ones a run; answered and flagged ones always count. The topics still
   see the subjects of the rest.
-- **The week's mail is saved** in the background, one message at a time per account. While the page is on screen a run
+- **The week's mail is saved** in the background, up to 20 messages to a request and two requests at a time per account. While the page is on screen a run
   waits 30 seconds at most for mail, then works with what is saved, says that not everything was reviewed, and is made
   again sooner once more has arrived.
 - **Two passes.** Notes on each conversation, several to a request and cached until the conversation changes, then one
@@ -30,5 +30,8 @@ mail does not fit in one prompt of even the largest installed one.
 
 ## Consequences
 - The first run can take minutes and uses the GPU; later runs read only what changed.
+- Mail builds Camel's IMAP provider from the Platform's Evolution Data Server release, with a bulk fetch added, and
+  loads it in place of the Platform's: a server such as Gmail delays each command by seconds, and Camel fetches one
+  body per command. The pinned release must follow the Platform's when that is updated.
 - A request behind a dull subject can be missed.
 - Quality depends on the installed model, and the page says it can be wrong.
