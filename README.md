@@ -31,6 +31,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0051](adr/0051-themes.md) | Desktop themes: Watson, Stained Glass and Tokyo, their wallpapers, and how a theme reaches each kind of app |
 | [ADR 0052](adr/0052-ai-inbox.md) | AI Inbox in Mail: to-dos and topics from the last week, made by the model on this computer |
 | [ADR 0053](adr/0053-oculus-photos.md) | Oculus Photos: our fork of elementary Photos on GTK 4 and Granite 9 |
+| [ADR 0054](adr/0054-sandboxed-panel-indicators.md) | Panel indicators that run inside a Flatpak |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
