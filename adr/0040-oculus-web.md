@@ -1,4 +1,4 @@
-# ADR 0040: Oculus Web, our fork of Epiphany
+# ADR 0040: Oculus Web, from Epiphany
 
 ## Status
 Proposed.
@@ -16,10 +16,10 @@ it carries the elementary stylesheet, including styles for the libadwaita widget
 its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Granite 9 apps already use both together.
 
 ## Decision
-- **Oculus Web is a rolling fork.** New repository `oculus-desktop/oculus-web`, tracking upstream Epiphany main the way
-  `oculus-code` tracks its base. A daily job merges upstream into the fork, builds and opens an issue when the merge
+- **Oculus Web rolls with upstream.** New repository `oculus-desktop/oculus-web`, tracking upstream Epiphany main the way
+  `oculus-code` tracks its base. A daily job merges upstream into our repository, builds and opens an issue when the merge
   conflicts or the build breaks. Changes are not sent upstream. The elementary browser patches (`flatpak-remote/apps/apps.yml`) are carried in
-  the fork.
+  our repository.
 - **Toolkit: Granite 9, with libadwaita only where Granite has nothing that fits.** Granite's own components come
   first wherever they fit an elementary app better. Granite 9 has, among others, `Granite.MessageDialog` and
   `Granite.Dialog` (in place of `AdwAlertDialog` and `AdwDialog`, 77 of about 320 libadwaita type references in the C code),
@@ -30,9 +30,9 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   and animations. Those are styled by Granite's libadwaita stylesheet, so they still look like elementary. Each widget
   family is decided when its file is ported, with the choice noted in the commit. The first step is `Granite.init ()` at
   startup and the dependency in `meson.build`, which gives the elementary look to everything before any widget moves.
-- **Vala.** The fork is moved to Vala, as our other applications are (ADR 0041). New code is Vala from the first day.
+- **Vala.** The code is moved to Vala, as our other applications are (ADR 0041). New code is Vala from the first day.
   Existing C is ported in stages, each of which builds and runs:
-  1. The fork, the rename (`com.oculusdesktop.web`, with the data migration) and Granite styling, all in the existing C.
+  1. The new repository, the rename (`com.oculusdesktop.web`, with the data migration) and Granite styling, all in the existing C.
      This is a complete, releasable browser.
   2. New features in Vala, mixed into the C program through a small VAPI: the Ask sidebar built on Marble, the data
      migration, and Granite initialisation.
@@ -55,12 +55,12 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   (a web page can say anything). A browsing agent is not part of this decision.
 
 ## Consequences
-- The first release is much smaller than a toolkit port: a fork with our app ID, migration and look.
+- The first release is much smaller than a toolkit port: Epiphany with our app ID, migration and look.
 - A full Vala port is large and conflicts with following upstream. The staging above lets us stop after any stage with a
   working browser, and stage 3 is decided after stage 2 is in use.
-- Marble 9 and the Platform runtime must be rebuilt with Marble before the fork can build against it.
+- Marble 9 and the Platform runtime must be rebuilt with Marble before Oculus Web can build against it.
 
-## Amendment, 2026-12-24: the port is finished, and the fork no longer merges upstream
+## Amendment, 2026-12-24: the port is finished, and Oculus Web no longer merges upstream
 The whole application was ported to Vala in one effort instead of stopping after stage 2. This replaces the merge
 policy above:
 

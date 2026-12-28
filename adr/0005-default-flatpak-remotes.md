@@ -3,7 +3,7 @@
 - Status: Accepted
 
 ## Context
-The image used to add Flathub and elementary's remote. Software (the AppCenter fork) lists apps from every enabled remote, so what a fresh install shows depends on which remotes ship. elementary's apps and the browser should come from a source we control and build against our own runtime, and third-party stores should stay a user choice.
+The image used to add Flathub and elementary's remote. Software (from AppCenter) lists apps from every enabled remote, so what a fresh install shows depends on which remotes ship. elementary's apps and the browser should come from a source we control and build against our own runtime, and third-party stores should stay a user choice.
 
 ## Decision
 - The only preinstalled remote is **Oculus Apps** (`oci+https://flatpakrepo.oculusdesktop.com`, defined in `/etc/flatpak/remotes.d/oculus.flatpakrepo`). It is built daily from `oculus-desktop/flatpak-remote` against `com.oculusdesktop.Platform` and published as OCI images on ghcr.io.
@@ -18,4 +18,4 @@ The image used to add Flathub and elementary's remote. Software (the AppCenter f
 ## Consequences
 - The first boot needs network access to finish installing the default apps and the browser. There is no offline fallback: the installer already needs a network to fetch the OS image.
 - Epiphany's dconf defaults in `00-oculus-defaults` no longer apply to the Flatpak. They must move into the app.
-- Remote switching in Software and per-origin curation are fork changes, tracked separately.
+- Remote switching in Software and per-origin curation are changes to Software, tracked separately.

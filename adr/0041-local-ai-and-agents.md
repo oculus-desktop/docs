@@ -20,7 +20,7 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
 - **New services and applications are written in Vala.** That covers `oculus-models`, Drift, Atelier, Cabinet, Marble
   and the AI Settings page, as for our other services and apps. Code that has to be C or C++ (llama.cpp, OpenVINO GenAI,
   the image and music runners) stays behind a small Vala-facing interface, such as a VAPI or a helper process the service
-  starts. Existing C and Rust pieces (the Craft engine crates) stay as they are; the Epiphany fork is moved to Vala in stages
+  starts. Existing C and Rust pieces (the Craft engine crates) stay as they are; the Epiphany-derived browser is moved to Vala in stages
   ([ADR 0040](0040-oculus-web.md)).
 - **One shared model service, `oculus-models`**, a per-user daemon on `$XDG_RUNTIME_DIR/oculus-models`. It speaks an
   OpenAI-compatible API, and an Ollama-compatible one for existing tools. It is an RPM in the image. It reuses Myna's
@@ -54,7 +54,7 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   (images, then music, then short video) and **Cabinet** (web games an agent builds in a project folder, shown in a
   sandbox with no network). They never use the GPU themselves; each gets only `--filesystem=xdg-run/oculus-models` and its
   own Music or Pictures folder.
-- **AI in our own apps.** Quill, Cellmere, Lectern, Mail and Stamp get an Ask panel, and Oculus Web (our fork of Epiphany,
+- **AI in our own apps.** Quill, Cellmere, Lectern, Mail and Stamp get an Ask panel, and Oculus Web (from Epiphany,
   moving to Granite 9 and the ID `com.oculusdesktop.web`) gets page tools. A model only suggests: edits arrive as
   suggestions the user accepts or rejects, drafts open for the user to send, and the model never sends, deletes or moves
   mail. Mail and web page text is treated as untrusted data and gives the model no tools. Private windows send nothing,

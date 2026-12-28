@@ -8,7 +8,7 @@ People should sign in to their Oculus Desktop account once. Apps then ask GNOME 
 Online Accounts hands every caller the same stored token, so any app that may talk to it gets everything the account can do.
 
 ## Decision
-- **A fork, `oculus-online-accounts`**, from GNOME 3.58.1, replaces Fedora's `gnome-online-accounts` (it provides and
+- **Our own repository, `oculus-online-accounts`**, from GNOME 3.58.1, replaces Fedora's `gnome-online-accounts` (it provides and
   obsoletes it). Providers cannot be added from outside the library. New code is Vala; a C file we have to change is
   ported to Vala first, as `goaprovider.c` was. The rest is to be ported later.
 - **The `oculus` provider** signs in with OAuth 2.0 (PKCE, a public client) in an embedded web view, and binds its refresh
@@ -22,7 +22,7 @@ Online Accounts hands every caller the same stored token, so any app that may ta
 
 ## Consequences
 - Each GNOME release has to be merged by hand, and changes to `goaprovider.c` carried into the Vala port. The image build
-  fails when Fedora's `gnome-online-accounts` is newer than the release the fork is from.
+  fails when Fedora's `gnome-online-accounts` is newer than the release ours is from.
 - Passkeys are unlikely to work in the embedded view.
 - Callers must raise the D-Bus timeout for the first call.
 - Host programs are trusted because the image ships them.

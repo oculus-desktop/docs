@@ -1,11 +1,11 @@
 # Release pipeline
 
-How a change in a fork becomes a downloadable installer. Every hop is a GitHub `repository_dispatch` event, sent
+How a change in a component repository becomes a downloadable installer. Every hop is a GitHub `repository_dispatch` event, sent
 with a short-lived token from the **oculus-desktop-dispatch** GitHub App (`actions/create-github-app-token`).
 
 ```
 oculus-installer ─┐
-oculus-initial-setup ─┤ upstream-fork-updated
+oculus-initial-setup ─┤ component-updated
                   ▼
  packages ── builds RPMs, pushes ghcr.io/oculus-desktop/pantheon-repo ──┐ pantheon-repo-updated
                                                                         ▼
@@ -22,8 +22,8 @@ Each repo's `.github/workflows/test.yml` is the same stub calling `oculus-deskto
 `meson test` and requires 10% line coverage of the repo's Vala. Only when that passes on `main` does its `release` job
 act on the repo's `.github/release` file:
 
-* `rpm`: it tags the commit `27.0-<N+1>` and sends `upstream-fork-updated` to `packages`, whose
-  `scripts/follow-fork-tag.sh` moves every spec to its fork's newest green tag. `granite*` and `pantheon-wayland` ship
+* `rpm`: it tags the commit `27.0-<N+1>` and sends `component-updated` to `packages`, whose
+  `scripts/follow-component-tag.sh` moves every spec to its repository's newest green tag. `granite*` and `pantheon-wayland` ship
   from release branches and are bumped by hand.
 * `flatpak <app id>`: it sends `app-updated` to `flatpak-remote`.
 
@@ -34,7 +34,7 @@ a red one.
 
 | Event | Sender → receiver | `client_payload` | Receiving workflow |
 |---|---|---|---|
-| `upstream-fork-updated` | every RPM repo, after its tests → `packages` | `repo` (fork name) | `build-rpms.yml` |
+| `component-updated` | every RPM repo, after its tests → `packages` | `repo` (repository name) | `build-rpms.yml` |
 | `app-updated` | every Flatpak app repo, after its tests → `flatpak-remote` | `app` (Flatpak ID), `repo` | `pipeline.yml` |
 | `pantheon-repo-updated` | `packages` → `os-image` | `sha`, `source` | `build-and-push.yml` |
 | `os-image-release` | `os-image` → `installer` | `image`, `image_tag`, `image_digest` | `build-images.yml` |
@@ -42,7 +42,7 @@ a red one.
 
 Our own Flatpak apps (`apps.yml` entries hosted in `oculus-desktop`) are tracked at `ref: main`, so a merge to main rebuilds that app
 in the Flatpak remote without a release, from the newest commit that passed its tests; third-party and elementary apps are picked up by the remote's daily run.
-Senders only dispatch on pushes to `main` (forks) or after a successful build/sign/push, never from pull requests.
+Senders only dispatch on pushes to `main` (component repositories) or after a successful build/sign/push, never from pull requests.
 `os-image` also rebuilds nightly, and every receiving workflow has `workflow_dispatch` for manual runs.
 Every os-image build first resolves the NVIDIA driver and kernel of the newest Universal Blue NVIDIA akmods image
 (`os-image/nvidia/ci-select.sh`), so a new NVIDIA release is picked up by the next nightly run; while their akmods trail

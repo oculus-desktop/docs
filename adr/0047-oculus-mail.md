@@ -1,4 +1,4 @@
-# ADR 0047: Oculus Mail, our fork of elementary Mail
+# ADR 0047: Oculus Mail, from elementary Mail
 
 ## Status
 Accepted (2026-12-25).
@@ -8,7 +8,7 @@ Accepted (2026-12-25).
 The patches had grown into a feature of their own, and upstream is on GTK 3 and Granite 6.
 
 ## Decision
-- **A fork, `oculus-desktop/oculus-mail`,** with elementary's history and an `upstream` remote. Upstream changes are
+- **Our own repository, `oculus-desktop/oculus-mail`,** with elementary's history and an `upstream` remote. Upstream changes are
   merged by hand. The port rewrites most UI files, so later merges will conflict there.
 - **GTK 4, Granite 9 and WebKitGTK 6.0,** with libadwaita only where Granite has nothing (ADR 0040's rule). Widgets
   that apps share and Granite lacks are in Marble. The version follows the Platform (27.0).

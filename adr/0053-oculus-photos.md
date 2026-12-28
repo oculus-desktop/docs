@@ -1,4 +1,4 @@
-# ADR 0053: Oculus Photos, our fork of elementary Photos
+# ADR 0053: Oculus Photos, from elementary Photos
 
 ## Status
 Accepted (2026-12-26).
@@ -8,7 +8,7 @@ Accepted (2026-12-26).
 (os-image#29). Upstream's `master` had a fix but no release, the app was on GTK 3, and it had no tests.
 
 ## Decision
-- **A fork, `oculus-desktop/oculus-photos`,** from upstream `master`, with elementary's history and an `upstream`
+- **Our own repository, `oculus-desktop/oculus-photos`,** from upstream `master`, with elementary's history and an `upstream`
   remote. Upstream changes are merged by hand. The port rewrites most UI files, so later merges will conflict there.
 - **GTK 4 and Granite 9,** matching the GTK 3 app except where Granite 9 draws something differently. The version
   follows the Platform (27.0).

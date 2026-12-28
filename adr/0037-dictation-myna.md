@@ -11,7 +11,7 @@ and Plasma, is pre-1.0 and changes its wire formats between releases. The deskto
 the laptop has an NVIDIA GPU and no NPU.
 
 ## Decision
-- **Native RPMs, no fork.** `packages/specs/oculus-myna` builds the upstream release tarball with downstream
+- **Native RPMs from upstream's release.** `packages/specs/oculus-myna` builds the upstream release tarball with downstream
   `oculus-myna-*.patch` files, and follows upstream releases daily like our other packages: a release the patches do not
   apply to fails the build and opens an issue. Nothing is sent upstream to Myna; the patches stay with us. Only the
   daemon and the server are built (no GTK programs), against Fedora's crates and Python packages.

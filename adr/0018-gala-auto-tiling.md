@@ -16,7 +16,7 @@ Facts about Gala that shape the design:
 - `Utils.should_reduce_motion` already returns true while Feral GameMode is active. Gala's `GameMode` tracks only whether
   any client is registered; it does not map games to windows.
 - Workspaces are dynamic, so an index is not a stable identity.
-- This is a downstream feature. Forks are downstream-only and never go to elementary.
+- This is a downstream feature. Our changes are downstream-only and never go to elementary.
 
 ## Decision
 Add auto-tiling to Gala core, in `src/Tiling/`.

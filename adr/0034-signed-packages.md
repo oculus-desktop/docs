@@ -31,4 +31,4 @@ signed as the OS.
   `PANTHEON_REPO_GPGCHECK=0` on a machine you trust.
 - A stolen CI secret can sign packages. Rotate by adding the new public key next to the old one (`gpgkey=` takes both),
   signing with the new key, then dropping the old one. The revocation certificate is in the OneDrive folder.
-- Third-party repositories used at build time (the mise COPR, Tailscale) already verify their own keys.
+- Third-party repositories used at build time (the mise COPR) already verify their own keys.
