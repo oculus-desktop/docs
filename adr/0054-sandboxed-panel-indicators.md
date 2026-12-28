@@ -13,8 +13,9 @@ Omarchy bar plugins (ADR 0050) were already drawn by another process over a plac
   surface over the panel, attached with `oculus_panel_attach_v1` so that gala keeps it there.
 - **The panel stays in charge.** It owns `com.oculusdesktop.PanelIndicators`, keeps an empty place of the right size,
   and alone decides which popover is open. A sandboxed app is told apart by its `.flatpak-info`, never by what it says.
-- **Omarchy plugins are to use the same service**, through their manager, which alone may choose names and order, and
-  the `libomarchy.so` indicator module then goes.
+- **Omarchy plugins use the same service**, through their manager, which alone may choose names and order. The
+  `libomarchy.so` indicator module is gone. A plugin without a panel entry cannot be opened from the panel: moving onto
+  it only closes what is open.
 - **Allowing it is an App Services feature (ADR 0031)**, `[Manifest] PanelIndicator=yes`: asked in Software, a parent's
   for a supervised account, turned off on the app's page. Flatpak has no permission for Wayland protocols. The person's
   agent writes the compositor's grant while the feature is on.
