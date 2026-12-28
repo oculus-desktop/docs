@@ -46,7 +46,8 @@ its own widgets and helpers. Quill, Cellmere, Lectern, Marquee and the other Gra
   and 4 are 100,000 lines and have to be judged against the burden of hand-porting every upstream change to those files.
 - **App ID `com.oculusdesktop.web`, with a data migration from `org.gnome.Epiphany`** as set out in the plan for ADR 0041:
   profiles, history, bookmarks, passwords, cookies, extensions, settings, installed web apps, the default-browser setting
-  and the dock pin. The data is copied, never moved, so the old app keeps working. `superseded.yml` moves Flatpak users
+  and the dock pin. The data is copied, never moved, so the old app keeps working. The one
+  exception is page previews, deleted from the old folder once copied, so that clearing browsing data leaves none behind. `superseded.yml` moves Flatpak users
   and their saved data, and the first-run copy imports what is keyed by app ID (dconf settings).
 - **AI in the browser** is the Marble Ask panel in a sidebar: summarize this page, ask about this page, explain the
   selection, translate locally. Page text goes to the local service only when the person starts one of these, never from
