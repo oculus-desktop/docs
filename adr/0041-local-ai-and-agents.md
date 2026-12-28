@@ -41,6 +41,11 @@ Test machines: the desktop has an RTX 5060 Ti (16 GB), 62 GB RAM and an Intel NP
   snapshot of the home folder and offer to undo the session afterward. A panel tray lists running agents with a stop
   button, and the activity history records them. Risky actions go through Contractor and polkit, never silently. Agents
   run on the host (ADR 0009).
+- **Apps ask for an agent with a link.** A sandboxed app cannot start programs, so it opens `oculus-agent://`. Cabinet
+  names a game folder inside `~/Cabinet`. `oculus-agent://ask` names a git checkout inside the home, one of its remotes
+  and a first message, for apps that show work on a repository (such as Lookout). A web page can open such a link too,
+  so the terminal shows the folder and the whole message, starts nothing without a yes, and never runs that agent
+  without asking.
 - **Usage limits in the panel.** The panel indicator shows each installed agent's subscription limits and chooses the
   default agent. To read them, `oculus-agent --usage` sends each agent's own stored sign-in to that agent's vendor only,
   or runs the agent's own command. It never writes or renews a sign-in, and follows no redirects. These interfaces are
