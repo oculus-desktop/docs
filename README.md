@@ -33,6 +33,7 @@ Architecture Decision Records (ADRs), design specs and user/developer documentat
 | [ADR 0053](adr/0053-oculus-photos.md) | Oculus Photos: our fork of elementary Photos on GTK 4 and Granite 9 |
 | [ADR 0054](adr/0054-sandboxed-panel-indicators.md) | Panel indicators that run inside a Flatpak |
 | [ADR 0055](adr/0055-files-gtk4-shared-controls.md) | Files on GTK 4, and the file and navigation controls apps share in Marble |
+| [ADR 0056](adr/0056-agent-tasks.md) | Apps can give an agent a task in the background |
 | [Release pipeline](release-pipeline.md) | Dispatch chain from forks to the installer ISO and the website |
 
 ## Writing an ADR
