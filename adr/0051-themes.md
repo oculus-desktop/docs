@@ -12,7 +12,7 @@ Granite 9 (which ignores the system theme), and the Qt kit that hosts Omarchy pa
 ## Decision
 **The themes.** **Watson**, the look as it was, named after elementary OS, which it comes from; the default.
 **Stained Glass**, Watson with translucent, blurred headers, sidebars, menus, dock, notifications and plugin panels,
-slightly stained with the accent colour. Content stays opaque.
+slightly stained with the accent colour. Content stays opaque, except in a flat window (below).
 
 **Tokyo** is a third theme: Tokyo Night in the dark style and a day version of it in the light style. Its surfaces are
 solid, its windows, buttons and fields square, the focused window has a 2px accent border, and the eleven accents are
@@ -45,8 +45,33 @@ former values as fallback, so an older stylesheet changes nothing.
 
 **A window is see-through only if it asks.** It takes the `glass` style class and then paints everything that is not a
 header or a sidebar. Without the class nothing changes, so no app turns see-through by accident. Watson has no rules for
-it. `Granite.ToolBox` adds it for a sidebar beside a page; Settings, Terminal, Code, Mail, Quill, Cellmere, Lectern,
-Fonts, Containers, Keyring and Lighting add it themselves; Web and Monitor have not been changed. Menus are glass in every app that uses these styles.
+it. `Granite.ToolBox` adds it for a sidebar beside a page; Terminal, Code, Quill, Cellmere and Lectern add it
+themselves; Marble adds it for flat windows; Web and Monitor have not been changed. Menus are glass in every app that
+uses these styles.
+
+**Flat windows are built with Marble.** A flat window has no header bar of its own: a page and its header read as one
+surface, often beside a sidebar. Under Stained Glass the whole window is glass. An app gets this from Marble and writes no
+theme code. It uses `Marble.FlatPage` (append its header bar, then what it shows), `Marble.FlatSidebar`, or
+`Marble.FlatLayout` for the two side by side, and marks a layout of its own with `Marble.Flat.page ()` and
+`Marble.Flat.sidebar ()`. A header bar that lives in the page is not the window's title bar, so the window's `titlebar` is
+set to a hidden widget.
+
+The contract between Marble and a theme is three style classes, which an app never writes itself:
+
+| Class | On | Watson, and a theme without these rules | Stained Glass |
+|---|---|---|---|
+| `glass` | the window | nothing changes | see-through |
+| `background glass-pane` | a flat page | solid background | one pane of glass with its header, 88% solid, 10% accent |
+| `sidebar glass-pane` | its sidebar | a sidebar | 75% solid, as other sidebars |
+
+Marble adds `glass` only when every part of the window is painted, so a window with a part that is none of these stays
+solid. On the page, lists, list views, column views and grid views are the glass itself, and cards, boxed lists, entries,
+spin buttons and drop-downs are a faint tint on it. Document text keeps its own background, and high contrast is solid.
+The page is denser than a sidebar because it is mostly text.
+
+Settings (and so its plugs), Lighting, Keyring, Mail, Containers, Fonts, Atelier, Cabinet, Drift and the shortcut overlay
+are built this way. Apps with header bars of their own stay as they are. AppCenter, Stamp, Marquee, Feedback, Onboarding
+and the pairing plug have not been checked for flat windows.
 
 **How much shows through.**
 
@@ -92,7 +117,8 @@ top panel is solid under Tokyo and as before under the other two.
   `gtk4-wayland`, `wayland-client` and `wayland-scanner`), then `oculus-craft`, then the office apps. The dock and
   notifications fall back to their old colours and can ship at any time.
 - An app can learn roughly how bright the screen is behind its own header bar.
-- A new app with a header or sidebar stays opaque until it adds the class.
+- A new app with a header or sidebar stays opaque until it adds the class. A new flat app gets glass by using Marble's
+  flat widgets.
 - The vendored plugin kit differs further from upstream Omarchy.
 - A Flatpak app on a runtime without the `-glass` themes falls back to plain Adwaita under Stained Glass, so the runtime
   has to be out before the picker.
