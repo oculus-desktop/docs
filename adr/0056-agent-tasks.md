@@ -27,9 +27,15 @@ pull request in Lookout, had no way to ask for it. Running the agent itself woul
 - **Limits**: two tasks at once, 30 minutes, half of memory, 4096 processes. Each running task is listed in the panel's
   agents indicator with a stop button.
 - **Claude Code, Codex and Antigravity** can take tasks. An agent can when its `agents.json` entry has a `task` block.
+- **The model is a choice, per agent.** `oculus-agent` keeps it in the `models` setting (`cloud:ID`, `local:ID`, or
+  nothing for the agent's own), which AI Settings and the panel change. `ListModels` and the `model` option let an app
+  choose for one task. Lists come from the agents themselves and the model service, not from a table of ours.
+- **A task with a local model gets no sign-in.** Claude Code and Codex can run one. The sandbox reaches the model
+  service only through a gate that allows the inference routes and writes the chosen model into every request, so the
+  task cannot use the person's cloud providers through it.
 
 ## Consequences
-- What the app hands over goes to the agent's vendor. The dialog says so.
+- What the app hands over goes to the agent's vendor, unless the task runs a local model. The dialog says which.
 - **The agent's sign-in is inside the sandbox.** With programs allowed, code the agent runs, including code from the
   folder it was given, could read it and send it anywhere. The service takes the tokens out of the answer and the result
   files, which does nothing against the network. Keeping the sign-in outside, by adding it to requests as they leave, is
